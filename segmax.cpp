@@ -1,5 +1,8 @@
 #include <iostream>
 #include <vector>
+#include <string>
+#include <random>
+
 
 using namespace std;
 
@@ -39,6 +42,17 @@ vector<int> arraycasuale(int n,int minVal= -100, int maxVal= 100 ){
 return A;
 }
 
+int random (int a, int b){
+    static random_device rd; // ottieni un seme casuale / static 
+    static mt19937 gen(rd()); // inizializza il generatore di numeri casuali
+    uniform_int_distribution<int> dist(a, b); // distribuzione uniforme tra a e b
+    return dist(gen);
+}
+
+
+
+
+
 void printArray(vector<int> A){
     for (auto x : A){
         cout << x << "";
@@ -48,11 +62,10 @@ void printArray(vector<int> A){
 }
 
 int main(){
-
-    vector<int> B = arraycasuale(-11, 10, 10);
-
-    cout << SommaMassima1(B) << endl;
-    
+    constexpr auto N = 10;
+    vector<int> A = generaArrayCasuale(N, -100, 100);
+    A[0] = 1 ;
+    A[N-1] = -1;
     return 0;
 
 }
