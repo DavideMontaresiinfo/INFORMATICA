@@ -1,0 +1,82 @@
+\contentsline {section}{\numberline {1}Ricorsione , QS}{3}{section.1}%
+\contentsline {section}{\numberline {2}HybridSort}{3}{section.2}%
+\contentsline {section}{\numberline {3}Ricerca Lineare e Ricerca Binaria}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Ricerca Lineare}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Ricerca Binaria}{6}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Dizionario come Tipo di Dato Astratto (ADT)}{8}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Definizione di Tipo di Dato Astratto}{8}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Il dizionario come insieme di chiavi}{8}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Operazioni ordinate: Predecessore, Successore e Range}{8}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Mappa Chiave-Valore e Interfaccia C++}{8}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Applicazione: Individuazione dei duplicati}{9}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Dizionario mediante Vettore Non Ordinato}{9}{section.5}%
+\contentsline {section}{\numberline {6}Dizionario mediante Vettore Ordinato}{10}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Ricerca tramite \texttt {lower\_bound}}{10}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Inserimento e Rimozione ordinati}{11}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Operazioni ordinate efficienti}{11}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Confronto dei Costi e Intersezione di Dizionari}{11}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Tabella comparativa delle prestazioni}{11}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Esercizio: Intersezione di due dizionari ordinati}{11}{subsection.7.2}%
+\contentsline {section}{\numberline {8}Laboratorio per Dizionario C++: Progettare, Implementare, Verificare}{12}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Introduzione, Metodologia e Ruolo dell'IA}{12}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Specifica Astratta (ADT) e Contesto Iniziale}{12}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Incapsulamento, Classi e Modello Mentale}{13}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Implementazione Incrementale dei Metodi: \texttt {count} e \texttt {insert}}{14}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Rimozione senza Ordinamento (\texttt {erase}) e Metodi di Delega}{14}{subsection.8.5}%
+\contentsline {subsection}{\numberline {8.6}Modularizzazione (\texttt {.hpp}), Template di Classe e Sostituibilit\`a}{15}{subsection.8.6}%
+\contentsline {subsection}{\numberline {8.7}Sfida Finale ed Estensione Sperimentale}{17}{subsection.8.7}%
+\contentsline {section}{\numberline {9}Alberi binari}{18}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Definizione induttiva e terminologia}{18}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Rappresentazione in memoria in C++}{18}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Problemi decomponibili sugli alberi ed esempio guida}{18}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Dimensione, altezza e profondità}{19}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Visite ricorsive e deallocazione}{20}{subsection.9.5}%
+\contentsline {section}{\numberline {10}Alberi di ricerca binaria (ABR)}{20}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Proprietà fondamentale e costruzione da un vettore ordinato}{20}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Esempio guida e visita simmetrica}{21}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Dimensione e altezza}{21}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Ricerca di una chiave e inserimento}{21}{subsection.10.4}%
+\contentsline {section}{\numberline {11}Tabelle hash}{22}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Motivazione e funzioni hash}{22}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Esempi di funzioni hash}{22}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Collisioni e loro gestione}{23}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}Tabelle hash e osservazioni finali}{24}{subsection.11.4}%
+\contentsline {subsection}{\numberline {11.5}Dizionari e insiemi nella libreria standard C++ (STL)}{24}{subsection.11.5}%
+\contentsline {section}{\numberline {12}Grafi: definizioni fondamentali}{25}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Nodi, archi e orientamento}{25}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Adiacenza e grado}{26}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Grafi pesati}{26}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}Cammini e cicli}{26}{subsection.12.4}%
+\contentsline {subsection}{\numberline {12.5}Raggiungibilità e connettività}{26}{subsection.12.5}%
+\contentsline {section}{\numberline {13}Alberi, foreste e alberi ricoprenti}{27}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Definizioni e unicità del cammino semplice}{27}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Numero di archi e modifica dei collegamenti}{27}{subsection.13.2}%
+\contentsline {subsection}{\numberline {13.3}Sottografi e alberi ricoprenti}{28}{subsection.13.3}%
+\contentsline {section}{\numberline {14}Rappresentazione dei grafi in memoria}{28}{section.14}%
+\contentsline {subsection}{\numberline {14.1}Matrici e liste di adiacenza}{28}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Rappresentazione dei pesi}{29}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}Grafi sparsi e grafi densi}{29}{subsection.14.3}%
+\contentsline {section}{\numberline {15}Aritmetica Floating Point e Cancellazione Numerica}{30}{section.15}%
+\contentsline {subsection}{\numberline {15.1}Rappresentazione in Virgola Mobile e Inversa Esatta}{30}{subsection.15.1}%
+\contentsline {subsection}{\numberline {15.2}Calcolo dell'Esponenziale tramite Serie di Taylor}{30}{subsection.15.2}%
+\contentsline {subsection}{\numberline {15.3}Il Fenomeno della Cancellazione Numerica}{30}{subsection.15.3}%
+\contentsline {subsection}{\numberline {15.4}Riformulazione Stabile dell'Algoritmo}{31}{subsection.15.4}%
+\contentsline {section}{\numberline {16}Stabilità dei Sistemi Lineari e Condizionamento}{31}{section.16}%
+\contentsline {subsection}{\numberline {16.1}Impostazione del Problema Perturbato}{31}{subsection.16.1}%
+\contentsline {subsection}{\numberline {16.2}Norme Vettoriali su $\mathbb {R}^n$}{31}{subsection.16.2}%
+\contentsline {subsection}{\numberline {16.3}Norme Matriciali Indotte}{32}{subsection.16.3}%
+\contentsline {subsection}{\numberline {16.4}Perturbazione del Termine Noto e Numero di Condizionamento}{32}{subsection.16.4}%
+\contentsline {subsection}{\numberline {16.5}Perturbazione della Matrice A e Caso Generale}{34}{subsection.16.5}%
+\contentsline {subsection}{\numberline {16.6}Proprietà di $\kappa (A)$: Matrici Ortogonali, Simmetriche e Precondizionamento}{34}{subsection.16.6}%
+\contentsline {section}{\numberline {17}Interpolazione Polinomiale: Teoria e Basi}{34}{section.17}%
+\contentsline {subsection}{\numberline {17.1}Motivazione fisica e formulazione del problema}{35}{subsection.17.1}%
+\contentsline {subsection}{\numberline {17.2}Base dei monomi e matrice di Vandermonde}{35}{subsection.17.2}%
+\contentsline {subsection}{\numberline {17.3}Base di Lagrange}{36}{subsection.17.3}%
+\contentsline {subsection}{\numberline {17.4}Base di Newton}{36}{subsection.17.4}%
+\contentsline {section}{\numberline {18}Analisi dell'Errore, Hermite e Spline}{36}{section.18}%
+\contentsline {subsection}{\numberline {18.1}Teorema del resto dell'interpolazione polinomiale}{36}{subsection.18.1}%
+\contentsline {subsection}{\numberline {18.2}Fenomeno di Runge e approssimazione Spline}{37}{subsection.18.2}%
+\contentsline {section}{\numberline {19}Implementazione in Python e Analisi Sperimentale}{38}{section.19}%
+\contentsline {subsection}{\numberline {19.1}Interpolazione con Vandermonde e fenomeno di Runge}{38}{subsection.19.1}%
+\contentsline {subsection}{\numberline {19.2}Ruolo del mal condizionamento della matrice di Vandermonde}{39}{subsection.19.2}%
+\contentsline {subsection}{\numberline {19.3}Esercizio svolto: Approssimazione inversa della molla non lineare}{39}{subsection.19.3}%

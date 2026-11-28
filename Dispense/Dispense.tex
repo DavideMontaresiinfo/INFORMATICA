@@ -1,76 +1,1800 @@
-{
- "cells": [
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "df4e9cc7",
-   "metadata": {
-    "vscode": {
-     "languageId": "latex"
-    }
-   },
-   "outputs": [
-    {
-     "ename": "",
-     "evalue": "",
-     "output_type": "error",
-     "traceback": [
-      "\u001b[1;31mRunning cells with 'venv (3.12.3) (Python 3.12.3)' requires the ipykernel package.\n",
-      "\u001b[1;31mInstall 'ipykernel' into the Python environment. \n",
-      "\u001b[1;31mCommand: '/home/davide/Documenti/INFORMATICA/venv/bin/python -m pip install ipykernel -U --force-reinstall'"
-     ]
-    }
-   ],
-   "source": [
-    "\\documentclass[a4paper]{article}\n",
-    "\\usepackage[a4paper, margin=2.5cm]{geometry}\n",
-    "\\usepackage{enumitem}\n",
-    "\\usepackage{amsmath}\n",
-    "\\usepackage{amssymb}\n",
-    "\\usepackage{booktabs}\n",
-    "\\usepackage{xcolor}\n",
-    "\\usepackage{hyperref}\n",
-    "\\usepackage{listings}\n",
-    "\\usepackage{graphicx}\n",
-    "\n",
-    "\\begin{document}\n",
-    "\n",
-    "\\subsection{Ricorsione, QuickSort e Divide et Impera}\n",
-    "Il paradigma divide et impera si struttura in tre fasi:\n",
-    "\\begin{enumerate}\n",
-    "    \\item \\textbf{Dividi:} il problema viene suddiviso in sottoproblemi più piccoli, simili al problema originale.\n",
-    "    \\item \\textbf{Risolvi:} i sottoproblemi vengono risolti in modo ricorsivo, cioè chiamando la stessa funzione sui sottoproblemi più piccoli.\n",
-    "    Se i sottoproblemi sono abbastanza piccoli, vengono risolti direttamente.\n",
-    "    \\item \\textbf{Combina:} le soluzioni dei sottoproblemi vengono combinate per ottenere la soluzione del problema originale.\n",
-    "\\end{enumerate}\n",
-    "\n",
-    "Un esempio classico di questo paradigma è l'algoritmo di ordinamento QuickSort (QS).\n",
-    "QuickSort utilizza la ricorsione per ordinare un array di elementi.\n",
-    "\\begin{enumerate}\n",
-    "    \\item \\textbf{Pivot:} sceglie un elemento dell'array chiamato pivot e organizza gli altri elementi in due sottogruppi: quelli minori del pivot e quelli maggiori del pivot. Il pivot si trova quindi nella sua posizione definitiva.\n",
-    "    \\item \\textbf{Risolvi ricorsivamente:} i due sottogruppi vengono ordinati in modo ricorsivo.\n",
-    "    \\item \\textbf{Combina:} le soluzioni dei sottogruppi vengono combinate per ottenere l'array ordinato.\n",
-    "\\end{enumerate}\n",
-    "\n",
-    "Il QS ha una complessità media, ottenuta scegliendo il pivot in modo casuale, di $O(n \\log n)$. Nel caso migliore, cioè quando il pivot è sempre il mediano a ogni passo, la complessità è anch'essa $O(n \\log n)$.\n",
-    "Nel caso peggiore può arrivare a $O(n^2)$. Questo si verifica quando l'array è già ordinato o quasi ordinato e il pivot scelto è sempre il massimo o il minimo.\n",
-    "Tuttavia, con una buona scelta del pivot (ad esempio, scegliendo un elemento casuale), la probabilità di incorrere nel caso peggiore diminuisce significativamente.\n",
-    "\n",
-    "\\end{document}\n"
-   ]
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "venv (3.12.3)",
-   "language": "python",
-   "name": "python3"
-  },
-  "language_info": {
-   "name": "python",
-   "version": "3.12.3"
-  }
- },
- "nbformat": 4,
- "nbformat_minor": 5
+\documentclass{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{comment}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{graphicx}
+
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.97}
+\definecolor{accentblue}{rgb}{0.12,0.35,0.65}
+
+\lstset{
+    language=C++,
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{accentblue}\bfseries,
+    commentstyle=\color{codegray}\itshape,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{black!15},
+    showstringspaces=false,
+    tabsize=4,
+    columns=fullflexible,
+    keepspaces=true,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {à}{{\`a}}1
+        {è}{{\`e}}1
+        {é}{{\'e}}1
+        {ì}{{\`i}}1
+        {ò}{{\`o}}1
+        {ù}{{\`u}}1
+        {À}{{\`A}}1
+        {È}{{\`E}}1
+        {É}{{\'E}}1
+        {Ì}{{\`I}}1
+        {Ò}{{\`O}}1
+        {Ù}{{\`U}}1
+        {≤}{{$\le$}}3
+        {≥}{{$\ge$}}3 
 }
+\sloppy
+\title{Informatica con Lab}
+\author{Davide Montaresi}
+\begin{document}
+\date{\today}
+\maketitle
+
+\tableofcontents
+
+\newpage
+
+\section{Ricorsione , QS}
+Il paradigma dividi et impera si struttura in tre fasi:
+\begin{enumerate}
+\item \textbf{Dividi:} il problema viene suddiviso in sottoproblemi più piccoli, simili al problema originale.
+\item \textbf{Risolvi:} i sottoproblemi vengono risolti in modo ricorsivo, cioè il problema viene risolto chiamando la stessa funzione su di esso e risolvendo prima i sottoproblemi più piccoli.
+Se i sottoproblemi sono abbastanza piccoli, vengono risolti direttamente.
+\item \textbf{Combina:} le soluzioni dei sottoproblemi vengono combinate a ritroso per ottenere la soluzione del problema originale.
+\end{enumerate}
+Un esempio classico di questo paradigma è l'algoritmo di ordinamento QuickSort (QS).
+
+QuickSort utilizza la ricorsione per ordinare un array di elementi. 
+\begin{enumerate}
+\item \textbf{Pivot:} Sceeglie un elemento dell'array chiamato pivot. organizza gli altri elementi in due sottogruppi: quelli minori del pivot e quelli maggiori del pivot. il pivot si troverà quindi nella sua posizione definitiva.
+\item \textbf{Risolvi ricorsivamente:} i due sottogruppi vengono ordinati in modo ricorsivo.
+\item \textbf{Combina:} le soluzioni dei sottogruppi vengono combinate per ottenere l'array ordinato.
+\end{enumerate}
+Il QS ha una complessità media (scegliendo il pivot in modo casuale) di $O(n \log n)$,nel caso milgliore, cioè quando il pivot è sempre il mediano ad ogni passo,ha una complessità di $O(n \log n)$,
+ma nel caso peggiore può arrivare a $O(n^2)$, che si verifica quando l'array è già ordinato o quasi ordinato o il pivot scelto è sempre il massimo o il minimo. 
+Tuttavia, con una buona scelta del pivot (ad esempio, scegliendo un elemento casuale), la probabilità di incorrere nel caso peggiore diminuisce significativamente.
+
+\section{HybridSort}
+Sebbene il quicksort sia estremamente efficiente in media, può essere meno performante su array di piccole dimensioni a causa del sovraccarico della ricorsione.
+Per affrontare questo problema l'idea è di implementare un algoritmo di InsertionSort una volta raggiunte sottosezioni di dimensione minore di una certa soglia L, 
+poiché l'InsertionSort ha una complessità di $O(n^2)$ ma è molto efficiente per array piccoli.
+
+Questo è un esempio di come l'algoritmo HybridSort combina QuickSort e InsertionSort per ottenere prestazioni ottimali su array di diverse dimensioni.
+\begin{figure}[!ht]
+    \begin{center}
+        \includegraphics[width=0.6\textwidth]{primo.png}
+        \caption{I pivot sono evidenziati in giallo e le sottosezioni in blu. L è scelto =3}
+    \end{center}
+\end{figure}
+
+\newpage 
+
+Si può scrivere l'albero del quicksort troncato alle sottosezioni:
+
+\begin{figure}[!ht]
+    \begin{center}
+        \includegraphics[width=0.7\textwidth]{secondo.png}
+    \end{center}
+\end{figure}
+
+E lo stesso albero si può disporre sopra l'array, evidenziando le sottosezioni, i pivot e l'ordine di esecuzione dell'algoritmo, come mostrato nella figura seguente:
+
+\begin{figure}[!ht]
+    \begin{center}
+        \includegraphics[width=0.7\textwidth]{terzo.png}
+    \end{center}
+\end{figure}
+
+ Riuardo l'ordine, cosa possiamo dedurre sui pivot e su due elementi appartenenti a due sottosezioni differenti?
+
+\begin{figure}[!ht]
+    \begin{center}
+        \includegraphics[width=0.7\textwidth]{quarto.png}
+    \end{center}
+\end{figure}
+
+Che i pivot sono ordinati nella posizione deifnitva. 
+Le zone hanno massimo 3 elementi (L=3) non ancora ordinati.
+Quindi le zone sono ordinate cioè gli elementi di una zone minore di un altra sono tutti minori degli elementi della zona maggiore.
+
+L'algoritmo HybridSort combina quindi QuickSort e InsertionSort, l'analisi del costo è quindi:
+\begin{itemize}
+\item L'insetionSort ha una costo medio quadrtico rispetto alla dim del blocco $O(L^2)$ per ciascuna delle $n/L$ sottosezioni.
+\item Il costo totale combinato delle zone risulta essere $O(nL)$
+\item combinando il costo di QuickSort $O(n \log n)$ con quello di InsertionSort $O(nL)$, otteniamo un costo totale di $O(n \log n + nL)$. Il cost medio rimane $O(n \log n)$ scegliendo come soglia $L=\log n$.
+\end{itemize}
+
+Sulle zone l'Insertionsort confronta l'ultimo elemento con i precedenti e nel caso li sposta in avanti. Il movimento di arretrmento si arresta quando trova 
+un elemento minore o uguale a quello da inserire e al massimo si sposta fino ad incontrare il pivot che delimita la zona.
+Ciascun elemento di una zona può superare al massimo L-1 elementi garantendo un costo massimo di $O(L^2)$.
+
+Se ci sono elementi uguali, l'algoritmo utilizza un confronto > quindi fa in modo che un elemeto non superi mai un altro identico.
+Per implementare nel codice del Quicksort la soglia L, la condizione visti gli indici inlcusivi del segmento è:
+
+\begin{equation}
+    if(sx < dx - (L-1))
+\end{equation}
+
+Quindi implementata nel quicksort diventa:
+
+\begin{lstlisting}
+    void quicksort(vector<int>& A, int sx, int dx, const int L) { 
+    //la e commerciale serve per passare l'array per riferimento e non per valore
+            if(sx < dx - (L-1)) {
+            //si ferma quando la dimensione del segmento è <= L
+            int pivot = random(sx, dx);
+            int rango = Distribuzione()(A, sx, dx, pivot);
+            quicksort(A, sx, rango-1, L);
+            quicksort(A, rango+1, dx, L);
+        }
+    }
+
+\end{lstlisting}
+
+Dove $dx-sx+1$ è il numero di elementi del segmento [sx, dx] da ordinare.
+L'algoritmo di Hybridsort completo è quindi:
+
+\begin{lstlisting}
+    void hybridsort(vector<int>& A) {
+        int L = 4*log2(A.size());
+        quicksort(A, 0, A.size()-1, L);
+        insertionsort(A);
+    }
+\end{lstlisting}
+
+\section{Ricerca Lineare e Ricerca Binaria}
+la ricerca di elementi all'inerno di una sequenza è un problema classico dell'informatica. 
+Ci sono due approcci principali al problema:
+\begin{enumerate}
+    \item \textbf{Ricerca Lineare:} consiste nel controllare ogni elemento della sequenza uno alla volta fino a trovare l'elemento desiderato o fino a esaurire la sequenza.
+     Il costo di questa ricerca è $O(n)$ al caso pessimo, $\Omega(1)$ al caso migliore e $O(n)$ al caso medio visti gli $n(n-1)/2$ confronti, dove $n$ è il numero di elementi nella sequenza. è adatto per sequenze non ordinate o di piccole dimensioni.
+    \item \textbf{Ricerca Binaria:} è un algoritmo più efficiente per sequenze ordinate. Consiste nel dimezzare ripetutamente lo spazio di ricerca ad ogni passo.
+    
+\end{enumerate}
+
+\newpage
+
+\subsection{Ricerca Lineare}
+
+    Si confronta la chiave k con A[0], A[1], ..., A[n-1] fino a trovare un elemento uguale a k o fino a esaurire la sequenza.
+    Implementazione in C++, in input si passa un array A e la chiave k da cercare, l'output è l'indice dell elemento 
+    trovato o -1 se non è presente:
+
+\begin{lstlisting} 
+    using namespace std;
+    int ricercaLineare(const vector<int>& A, int k) {
+        //cont evita modifiche al vettore, & evita una copia
+        int n = A.size();
+        for (int i = 0; i < n; ++i) {
+            if (A[i] == k) {
+                return i; // Elemento trovato, restituisce l'indice
+            }
+        }
+        return -1; // Elemento non trovato
+    }
+\end{lstlisting}
+
+La proprietà invariante della ricerca lineare è che all'inizio di ogni iterazione i del ciclo, gli elementi A[0], A[1], ..., A[i-1] sono stati confrontati con k e non sono uguali a k.
+Per uscire dal ciclo ci sono 3 possibili esiti:
+\begin{enumerate}
+    \item Se l'elemento k è presente in A, cioè k == A[i] per qualche i, allora l'algoritmo restituirà l'indice dell'elemento trovato.
+    \item Se A[i] $\ne$ k l'algortimo estende di un elemento il prefisso escluso, cioè la zona in cui siamo sicuri non ci sia k e passa all'iterazione successiva con i++.
+    \item Se finiscono i confronti senza successo significa che l indice è arrivato alla fine, l'algoritmo retituisce -1.
+\end{enumerate}
+
+La terminaizone è garantita dal fatto che il vettor ha dimensione finita n e l'indice i aumenta di 1 ogni iterazione. 
+Si nota che anche il vettore nullo è gestito: se n=0 il ciclo non parte e viene restituito subito -1.
+
+\subsection{Ricerca Binaria}
+Se A è ordinato in ordine non decrescente, allora si confronta k con l'elemento centrale A[cx]:
+\begin{itemize}
+    \item \textbf{k=A[cx]} si restituisce cx, è la chiave.
+    \item \textbf{k$\le$A[cx]} poichè il vettore è ordinato siamo certi che nessun elemento da cx in poi potrà contenere k quindi possiamo scartare l'intera metà destra.
+    \item \textbf{k$\ge$A[cx]} scartiamo l'intera metà di sinistra. 
+\end{itemize}
+
+Per implementarlo ci serviamo di due indici che delimitano la zona in cui stiamo cercando:
+\begin{enumerate}
+    \item sx: primo indice candidato (inzialmente 0)
+    \item dx: l'ultimo indice candidati (inizialmente n-1)
+    \item cx: il centro si calcola come $sx+(dx-sx)/2$ per evitare overflow.
+    \item Condizione di arresto: Se ad un certo punto sx>dx allora l'intervallo è vuoto e la chiave non è presente nel vettore.
+\end{enumerate}
+
+\newpage
+
+La traduzione in codice della ricerca binaria utilizza un ciclo while :
+\begin{lstlisting}
+    int RicercaBinariaIterativa(cont vector<int>&A, int k) {
+        auto sx = 0 ;
+        auto dx = A.size()-1;
+        while (sx<=dx) {
+            auto cx = sx+(dx-sx)/2;
+            if (A[cx]==k) return cx;
+            if(A[cx]<k) sx=cx +1;
+            else dx = cx-1;
+        }
+        return -1 // non trovato
+
+
+    }
+\end{lstlisting}
+Il costo della ricerca binaria, visto che al t-esimo passaggio restano circa $n/2^t$ elementi, 
+nel caso pessimo il numero di passi è $t=log_2(n)+1$ quindi $O(log(n)$ nel caso pessimo e $O(1) $ nel caso migliore.
+
+Cosa succede se il vettore contiene duplicati e noi stiamo cercando proprio uno di questi? La ricerca binaria standard si ferma appena uncontra uno qualinque di questi, 
+ma potrebbe non essere la prima occorrenza. Per trovare la prima occorrenza si deve trovare l'elemento $t$ che indica la posizione di transizione dove la condizione diventa vera, 
+l'implementazione prevede:
+\begin{itemize}
+    \item se k $\leq$ A[cx] il centro potrebbe essere il primo indice valide e quindi si tiene;
+    \item se k $\ge$ A[cx] sappiamo per certo che cx è troppo a sinistra quindi si esclude.
+\end{itemize}
+
+La funzione come $lower\_bound$ chiamata in <algorithm>, restituisce un iteratore al primo elemento maggiore o uguale a k. 
+La sua versione didattica vengono restiuiti gli indici un in intervallo semiaperto, una implementazione è tipo:
+
+\begin{figure}
+    \begin{center}
+        \includegraphics[width=0.7\textwidth]{Schermata del 2026-11-18 15-06-43.png}
+    \end{center}
+\end{figure}
+
+La posizione i<sx soddisfa A[i]<k, tutti gli i >= dx con i<n soddisfano A[i]<k. La posizione di transizione t soddisfa sx<=t<=dx e quando sx = dx abbiamo trovato t
+
+\newpage
+
+\section{Dizionario come Tipo di Dato Astratto (ADT)}
+
+\subsection{Definizione di Tipo di Dato Astratto}
+Un \textbf{Tipo di Dato Astratto (ADT)} specifica un dominio di valori, un insieme di operazioni e il loro comportamento osservabile dall'esterno, separando \emph{che cosa} fa la struttura dati dal \emph{come} i dati vengono memorizzati internamente. La realizzazione (implementazione) decide come rappresentare i dati in memoria e determina il costo computazionale delle singole operazioni.
+
+\subsection{Il dizionario come insieme di chiavi}
+
+Sia $U$ l'universo delle chiavi possibili e $S \subseteq U$ l'insieme delle chiavi attualmente memorizzate (ad esempio, $S = \{3, 5, 8, 12\}$). Le chiavi sono distinte: reinserire una chiave $x$ gi\`a presente non crea duplicati. La notazione insiemistica non impone alcun vincolo sull'ordine fisico delle celle in memoria.
+
+Le tre operazioni fondamentali che caratterizzano la struttura sono:
+\begin{itemize}
+    \item \texttt{search(x)}: verifica se $x \in S$ senza modificare i dati (operazione statica).
+    \item \texttt{insert(x)}: aggiorna l'insieme ponendo $S \leftarrow S \cup \{x\}$ (operazione dinamica).
+    \item \texttt{remove(x)}: aggiorna l'insieme ponendo $S \leftarrow S \setminus \{x\}$ (operazione dinamica).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Operazione} & \textbf{Risultato} & \textbf{$S$ dopo l'operazione} \\
+\midrule
+Stato iniziale & --- & $\{3, 5, 8, 12\}$ \\
+\texttt{search(8)} & \texttt{true} & $\{3, 5, 8, 12\}$ \\
+\texttt{insert(7)} & --- & $\{3, 5, 7, 8, 12\}$ \\
+\texttt{insert(5)} & --- & $\{3, 5, 7, 8, 12\}$ \\
+\texttt{remove(8)} & --- & $\{3, 5, 7, 12\}$ \\
+\texttt{remove(6)} & --- & $\{3, 5, 7, 12\}$ \\
+\bottomrule
+\end{tabular}
+\caption{Esempio di esecuzione delle operazioni fondamentali sull'ADT.}
+\end{table}
+
+\subsection{Operazioni ordinate: Predecessore, Successore e Range}
+Quando sull'universo $U$ \`e definita una relazione d'ordine totale, il dizionario pu\`o supportare operazioni basate sull'ordinamento:
+\begin{itemize}
+    \item \textbf{Predecessore inclusivo}: $\text{pred}(x) = \max \{ y \in S \mid y \le x \}$.
+    \item \textbf{Successore inclusivo}: $\text{succ}(x) = \min \{ y \in S \mid y \ge x \}$.
+    \item \textbf{Ricerca per intervallo}: $\text{range}(a, b) = \{ y \in S \mid a \le y \le b \}$.
+\end{itemize}
+Se $x \in S$, allora $\text{pred}(x) = \text{succ}(x) = x$. Ad esempio, su $S = \{3, 5, 8, 12\}$, si ha $\text{pred}(9) = 8$, $\text{succ}(9) = 12$ e $\text{range}(5, 10) = \{5, 8\}$, mentre $\text{pred}(2)$ e $\text{succ}(13)$ non esistono (la specifica deve stabilire come segnalare l'assenza, ad esempio lanciando un'eccezione).
+
+\subsection{Mappa Chiave-Valore e Interfaccia C++}
+Estendendo il concetto di insieme, una \textbf{mappa} associa a ogni chiave univoca $x \in S$ un valore informativo $v$ (ad esempio, matricola $1042 \rightarrow \text{``Anna Rossi''}$). Chiavi diverse possono condividere lo stesso valore. Una specifica completa deve stabilire anche il comportamento nei casi limite, come l'aggiornamento del valore se \texttt{insert} riceve una chiave gi\`a presente o la segnalazione di errore se \texttt{value} interroga una chiave assente.
+
+In C++, l'interfaccia viene dichiarata utilizzando i \texttt{template} per garantire flessibilit\`a sui tipi a tempo di compilazione, proteggendo la rappresentazione interna con \texttt{private} ed esponendo le operazioni in \texttt{public}:
+
+\begin{lstlisting}
+
+template <typename Key, typename Value>
+class Dizionario {
+private:
+    // Rappresentazione interna da scegliere.
+public:
+    bool search(const Key& x) const;
+    void insert(const Key& x, const Value& v);
+    void remove(const Key& x);
+    Value value(const Key& x) const;
+
+    // Operazioni ordinate aggiuntive
+    Key pred(const Key& x) const;
+    Key succ(const Key& x) const;
+    std::vector<Key> range(const Key& a, const Key& b) const;
+};
+
+\end{lstlisting}
+
+L'uso di \texttt{const Key\&} evita copie inutili della chiave impedendone la modifica, mentre il qualificatore \texttt{const} al termine della firma dei metodi di sola lettura consente di invocarli anche su oggetti costanti.
+
+\subsection{Applicazione: Individuazione dei duplicati}
+Un dizionario di sole chiavi consente di individuare i duplicati in una sequenza $A$ mantenendo l'invariante per cui $D$ contiene esattamente le chiavi gi\`a incontrate nel prefisso esaminato:
+
+\begin{lstlisting}
+// D e' un dizionario di sole chiavi, inizialmente vuoto.
+for (const auto& x : A) {
+    if (D.search(x))
+        std::cout << "duplicato: " << x << std::endl;
+    else
+        D.insert(x);
+}
+\end{lstlisting}
+
+L'algoritmo esegue $n$ ricerche e al pi\`u $n$ inserimenti. Con un vettore (sia ordinato che non ordinato), il costo nel caso pessimo \`e $\Theta(n^2)$.
+
+\section{Dizionario mediante Vettore Non Ordinato}
+
+La prima realizzazione memorizza le sole chiavi in un vettore $`std::vector<Key> S`$ senza alcun vincolo d'ordine, preservando l'invariante che ogni chiave compaia al massimo una volta.
+
+\begin{lstlisting}
+
+template <typename Key>
+class DizionarioNonOrdinato {
+private:
+    std::vector<Key> S;
+
+public:
+    bool search(const Key& x) const {
+        for (const auto& y : S)
+            if (y == x) return true;
+        return false;
+    }
+
+    void insert(const Key& x) {
+        if (!search(x))
+            S.push_back(x);
+    }
+
+    void remove(const Key& x) {
+        for (std::size_t i = 0; i < S.size(); ++i) {
+            if (S[i] == x) {
+                S[i] = S.back();
+                S.pop_back();
+                return;
+            }
+        }
+    }
+};
+\end{lstlisting}
+
+\begin{itemize}
+    \item \textbf{Ricerca (\texttt{search})}: effettua una scansione lineare. Costo pessimo $\Theta(n)$.
+    \item \textbf{Inserimento (\texttt{insert})}: sebbene \texttt{push\_back} abbia costo $\Theta(1)$ \emph{ammortizzato} (poich\'e le riallocazioni della capacit\`a avvengono raramente), la verifica preliminare di unicit\`a tramite \texttt{search(x)} porta il costo pessimo complessivo a $\Theta(n)$.
+    \item \textbf{Rimozione (\texttt{remove})}: individua l'indice $i$ in $\Theta(n)$, sovrascrive $S[i]$ con l'ultimo elemento \texttt{S.back()} e riduce la dimensione con \texttt{S.pop\_back()} in $\Theta(1)$. L'ordine di inserimento non viene preservato, ma l'insieme delle chiavi rimane corretto.
+    \item \textbf{Operazioni ordinate}: \texttt{pred}, \texttt{succ} e \texttt{range} richiedono tutte una scansione lineare completa del vettore, con costo $\Theta(n)$.
+\end{itemize}
+
+\section{Dizionario mediante Vettore Ordinato}
+
+Per accelerare le interrogazioni, imponiamo un invariante pi\`u forte: le chiavi in $S$ sono distinte e mantenute in ordine strettamente crescente.
+
+\subsection{Ricerca tramite \texttt{lower\_bound}}
+Utilizziamo il metodo privato \texttt{lower\_bound(x)} che esegue una ricerca binaria sull'intervallo semiaperto $[0, n)$, restituendo l'indice $i$ del primo elemento maggiore o uguale a $x$ in tempo $\Theta(\log n)$.
+
+\begin{lstlisting}
+
+// Membro privato di DizionarioOrdinato<Key>
+int lower_bound(const Key& x) const {
+    int sx = 0, dx = S.size();
+    while (sx < dx) {
+        int cx = (sx + dx) / 2;
+        if (x <= S[cx]) dx = cx;
+        else            sx = cx + 1;
+    }
+    return sx;
+}
+
+bool search(const Key& x) const {
+    int i = lower_bound(x);
+    return i < S.size() && S[i] == x;
+}
+\end{lstlisting}
+Il cortocircuito logico dell'operatore \texttt{\&\&} evita di accedere a $S[n]$ quando $x$ \`e maggiore di tutti gli elementi presenti ($i = n$).
+
+\newpage 
+
+\subsection{Inserimento e Rimozione ordinati}
+Per mantenere l'ordinamento durante gli aggiornamenti, \`e necessario far slittare gli elementi adiacenti utilizzando gli iteratori del vettore (\texttt{S.begin() + i}):
+
+\begin{lstlisting}
+void insert(const Key& x) {
+    int i = lower_bound(x);
+    if (i < S.size() && S[i] == x) return;
+    S.insert(S.begin() + i, x); // sposta gli elementi successivi a destra
+}
+
+void remove(const Key& x) {
+    int i = lower_bound(x);
+    if (i < S.size() && S[i] == x)
+        S.erase(S.begin() + i); // arretra gli elementi successivi a sinistra
+}
+\end{lstlisting}
+Sebbene la posizione $i$ venga trovata in $\Theta(\log n)$, lo spostamento fisico degli elementi in memoria richiede $\Theta(n)$ operazioni nel caso pessimo (ad esempio inserendo o rimuovendo in testa).
+
+\subsection{Operazioni ordinate efficienti}
+Grazie all'ordinamento e a lower\_bound, le operazioni di prossimit\`a e intervallo diventano molto efficienti:
+
+\begin{lstlisting}
+Key pred(const Key& x) const {
+    int i = lower_bound(x);
+    if (i < S.size() && S[i] == x) return S[i];
+    if (i == 0)
+        throw std::runtime_error("no predecessor");
+    return S[i - 1];
+}
+
+Key succ(const Key& x) const {
+    int i = lower_bound(x);
+    if (i == S.size())
+        throw std::runtime_error("no successor");
+    return S[i];
+}
+
+std::vector<Key> range(const Key& a, const Key& b) const {
+    std::vector<Key> res;
+    int i = lower_bound(a);
+    while (i < S.size() && S[i] <= b) {
+        res.push_back(S[i]);
+        ++i;
+    }
+    return res;
+}
+\end{lstlisting}
+\texttt{pred} e \texttt{succ} operano in tempo $\Theta(\log n)$, mentre \texttt{range} impiega $\Theta(\log n + r)$ tempo e $\Theta(r)$ spazio aggiuntivo, dove $r$ \`e il numero di elementi restituiti nell'intervallo $[a, b]$.
+
+\section{Confronto dei Costi e Intersezione di Dizionari}
+
+\subsection{Tabella comparativa delle prestazioni}
+\begin{table}[!ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Operazione} & \textbf{Vettore non ordinato} & \textbf{Vettore ordinato} \\
+\midrule
+\texttt{search} & $\Theta(n)$ & $\Theta(\log n)$ \\
+\texttt{insert} (senza duplicati) & $\Theta(n)$ & $\Theta(n)$ \\
+\texttt{remove} & $\Theta(n)$ & $\Theta(n)$ \\
+\texttt{pred}, \texttt{succ} & $\Theta(n)$ & $\Theta(\log n)$ \\
+\texttt{range} con $r$ risultati & $\Theta(n)$ & $\Theta(\log n + r)$ \\
+\bottomrule
+\end{tabular}
+\caption{Costi asintotici nel caso pessimo per $n \ge 2$, assumendo confronti tra chiavi in $\Theta(1)$.}
+\end{table}
+
+\subsection{Esercizio: Intersezione di due dizionari ordinati}
+Dati due insiemi $S$ (di $n$ elementi) e $T$ (di $m$ elementi) rappresentati come vettori ordinati, vogliamo calcolare $S \cap T$. Anzich\'e eseguire ricerche ripetute con costo $O(n \log m)$ o lineare $O(nm)$, sfruttiamo l'ordinamento avanzando simultaneamente con due indici $i$ e $j$:
+\begin{itemize}
+    \item Se $S[i] == T[j]$, aggiungiamo la chiave al risultato e incrementiamo entrambi gli indici ($i\text{++}$, $j\text{++}$).
+    \item Se $S[i] < T[j]$, incrementiamo solo $i$.
+    \item Se $S[i] > T[j]$, incrementiamo solo $j$.
+\end{itemize}
+Poich\'e a ogni iterazione almeno uno dei due indici avanza fino al termine del rispettivo vettore, il tempo complessivo dell'algoritmo \`e lineare nella somma delle dimensioni: $O(n + m)$.
+
+\section{Laboratorio per Dizionario C++: Progettare, Implementare, Verificare}
+
+\subsection{Introduzione, Metodologia e Ruolo dell'IA}
+Il laboratorio guida lo studente dalla creazione di un file C++ vuoto fino alla realizzazione di una prima classe template riutilizzabile basata su un vettore non ordinato. Il principio metodologico cardine stabilisce che \textbf{l'Intelligenza Artificiale \`e un interlocutore critico, non l'autore del programma}.
+
+Al termine dell'attivit\`a devono essere prodotti quattro artefatti tracciati mediante commit incrementali su GitHub:
+\begin{itemize}
+    \item \texttt{AI\_TUTOR.md}: configurazione del comportamento dell'IA in modalit\`a socratica, revisore o debug.
+    \item \texttt{PROJECT\_CONTEXT.md}: documento evolutivo con contratto astratto, decisioni progettuali, invarianti, complessit\`a e log dei test.
+    \item \texttt{dizionario.hpp}: file header contenente la definizione della classe template \texttt{Dizionario<Key>}.
+    \item \texttt{test\_dizionario.cpp}: suite di verifica con \texttt{assert} e differential testing.
+\end{itemize}
+
+Il ciclo di lavoro raccomandato \`e: \textbf{Pensa $\rightarrow$ Chiedi $\rightarrow$ Valuta $\rightarrow$ Implementa $\rightarrow$ Documenta}.
+
+Prima di interagire con l'IA, lo studente fornisce il file \texttt{AI\_TUTOR.md} per definire il proprio livello di partenza (conoscenza di \texttt{vector}, funzioni, cicli, riferimenti, complessit\`a e \texttt{chrono}; assenza di conoscenze pregresse su classi, \texttt{public}/\texttt{private}, header \texttt{.hpp} e \texttt{template}) e imporre tre modalit\`a operative esplicite:
+\begin{enumerate}
+    \item \textbf{Tutor socratico}: pone una domanda alla volta, verifica precondizioni, invarianti, terminazione, casi limite e complessit\`a, senza scrivere la soluzione completa.
+    \item \textbf{Revisore}: individua al massimo tre problemi concreti nella specifica distinguendo tra errore, ambiguit\`a e scelta progettuale, proponendo verifiche senza modificare il codice.
+    \item \textbf{Debug}: richiede input, risultato atteso, risultato osservato e test minimo, suggerendo breakpoint o variabili da ispezionare anzich\'e fornire una patch diretta.
+\end{enumerate}
+
+Regole per principianti: formulare sempre una propria ipotesi prima di chiedere, affrontare una difficolt\`a alla volta, scrivere e compilare personalmente il codice e registrare nel contesto solo ci\`o che \`e stato effettivamente verificato.
+
+\subsection{Specifica Astratta (ADT) e Contesto Iniziale}
+Dato un universo $U$ di chiavi (inizialmente interi), vogliamo memorizzare un sottoinsieme $S \subseteq U$ senza duplicati. Le operazioni richieste dal Tipo di Dato Astratto (ADT) sono:
+\begin{itemize}
+    \item \texttt{insert(x)}: aggiorna l'insieme ponendo $S \leftarrow S \cup \{x\}$.
+    \item \texttt{erase(x)}: aggiorna l'insieme ponendo $S \leftarrow S \setminus \{x\}$.
+    \item \texttt{count(x)}: restituisce $1$ se $x \in S$, altrimenti $0$ (in C++20 si affianca \texttt{contains(x)}).
+    \item \texttt{size()}: restituisce la cardinalit\`a $|S|$.
+    \item \texttt{empty()}: restituisce \texttt{true} se e solo se $|S| = 0$.
+    \item \texttt{clear()}: svuota l'insieme ponendo $S \leftarrow \emptyset$.
+\end{itemize}
+L'ordine degli elementi \emph{non} appartiene alla specifica astratta di un insieme e non deve quindi essere osservabile n\'e vincolante per il programma client.
+
+L'obiettivo \`e garantire la \textbf{sostituibilit\`a} con \texttt{std::unordered\_set} nel programma di test per le operazioni effettivamente utilizzate dal client:
+\begin{itemize}
+    \item \texttt{count(x)} $\rightarrow$ \texttt{std::size\_t} ($0$ o $1$)
+    \item \texttt{erase(x)} $\rightarrow$ \texttt{std::size\_t} ($0$ o $1$, numero di elementi rimossi)
+    \item \texttt{size()} $\rightarrow$ \texttt{std::size\_t}, \texttt{empty()} $\rightarrow$ \texttt{bool}, \texttt{clear()} $\rightarrow$ \texttt{void}
+    \item \texttt{insert(x)}: nel prototipo didattico restituisce \texttt{void}, mentre nella STL restituisce una coppia \texttt{std::pair<iterator, bool>}. Questa differenza non rompe la compatibilit\`a finch\'e il client invoca \texttt{d.insert(x);} ignorando il valore di ritorno.
+\end{itemize}
+
+Nella \textbf{versione 0} di \texttt{PROJECT\_CONTEXT.md} si annotano la specifica astratta informale, l'obiettivo di compatibilit\`a e lo stato iniziale (nessun codice scritto), conservando la storia delle versioni su Git senza riscriverla. Successivamente si interroga l'IA in \emph{modalit\`a revisore} elencando tre casi limite (dizionario vuoto, inserimento di duplicato, rimozione di chiave assente) e chiedendo osservazioni sulle ambiguit\`a del contratto. Da questa revisione nasce la \textbf{versione 1} di \texttt{PROJECT\_CONTEXT.md}, che formalizza il dominio $S \subseteq U$, il valore di ritorno esatto di \texttt{erase(x)}, la compatibilit\`a parziale e il vincolo implementativo di usare un \texttt{std::vector} non ordinato senza duplicati.
+
+\subsection{Incapsulamento, Classi e Modello Mentale}
+Se la rappresentazione interna \texttt{S = [7, 2, 9]} (che rappresenta l'insieme $\{2, 7, 9\}$) fosse accessibile direttamente dall'esterno, un programma client potrebbe eseguire \texttt{S.push\_back(2)}, introducendo un duplicato e violando la propriet\`a fondamentale dell'insieme. Occorre quindi proteggere i dati e controllare tutte le modifiche esclusivamente tramite metodi pubblici.
+
+\begin{lstlisting}
+#include <vector>
+
+class Dizionario {
+private:
+    std::vector<int> S;
+public:
+    // I metodi pubblici verranno aggiunti incrementalmente.
+};
+
+int main() {
+    Dizionario D1, D2; // Ogni oggetto ha la propria copia indipendente di S
+}
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi costrutti C++}:
+\begin{itemize}
+    \item \verb|class Dizionario { ... };|: definisce un nuovo tipo di dato astratto chiamato \texttt{Dizionario} che raggruppa dati (attributi) e funzioni che operano su di essi (metodi). Nota il punto e virgola obbligatorio dopo la parentesi graffa chiusa.
+    \item \texttt{private:}: specifica che i membri dichiarati al suo interno (in questo caso il vettore \texttt{S}) sono accessibili \emph{soltanto} dai metodi della classe stessa. Nessuna funzione esterna (come \texttt{main}) pu\`o leggere o modificare direttamente \texttt{D1.S}, garantendo l'\textbf{incapsulamento}.
+    \item \texttt{public:}: specifica l'interfaccia visibile e invocabile dal codice client esterno alla classe.
+    \item \textbf{Oggetto (istanza)}: dichiarando \texttt{Dizionario D1, D2;}, si creano due variabili (oggetti) del nuovo tipo. Ciascun oggetto possiede in memoria la propria copia indipendente dell'attributo \texttt{S}: invocare \texttt{D1.insert(7)} modifica esclusivamente \texttt{D1} senza alterare \texttt{D2}.
+\end{itemize}
+
+\subsection{Implementazione Incrementale dei Metodi: \texttt{count} e \texttt{insert}}
+Il primo metodo pubblico verifica la presenza di una chiave mediante scansione lineare:
+
+\begin{lstlisting}
+std::size_t count(int x) const {
+    for (int y : S)
+        if (y == x) return 1;
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi costrutti C++}:
+\begin{itemize}
+    \item \texttt{std::size\_t}: tipo intero senza segno standard in C++ utilizzato per rappresentare dimensioni, conteggi e indici di contenitori.
+    \item \texttt{const} finale nella firma (\texttt{count(int x) const}): promette al compilatore che questo metodo \`e di sola lettura e \emph{non modificher\`a} alcun attributo dell'oggetto (\texttt{S}). Senza questo qualificatore, non sarebbe possibile chiamare \texttt{count} su un oggetto dichiarato costante (es. \texttt{const Dizionario\& D}).
+    \item \texttt{for (int y : S)}: ciclo \emph{range-based for} che scorre automaticamente tutti gli elementi del vettore \texttt{S} copiando ciascun valore in \texttt{y}.
+\end{itemize}
+
+\textbf{Dimostrazione di correttezza di \texttt{count}}:
+\begin{itemize}
+    \item \emph{Invariante di ciclo}: prima di esaminare l'elemento all'indice $i$, la chiave $x$ non compare nel prefisso gi\`a ispezionato $S[0 \dots i-1]$.
+    \item \emph{Uscita e terminazione}: se $S[i] == x$, si restituisce correttamente $1$; se l'intera scansione termina senza successi (incluso il caso di vettore vuoto), $x \notin S$ e si restituisce $0$.
+    \item \emph{Complessit\`a}: tempo $\Theta(n)$ nel caso pessimo, spazio aggiuntivo $\Theta(1)$.
+\end{itemize}
+
+Per preservare l'unicit\`a delle chiavi, \texttt{insert} verifica preliminarmente che l'elemento non sia gi\`a presente:
+
+\begin{lstlisting}
+void insert(int x) {
+    if (count(x) == 0)
+        S.push_back(x);
+}
+\end{lstlisting}
+
+Questo permette di formalizzare in \texttt{PROJECT\_CONTEXT.md} l'\textbf{invariante di rappresentazione}: \emph{ogni elemento di \texttt{S} compare esattamente una volta e gli elementi di \texttt{S} coincidono precisamente con le chiavi del dizionario}. Ogni metodo pubblico assume che l'invariante valga all'ingresso e ha l'obbligo di preservarlo all'uscita. In \texttt{insert}, l'ipotesi che \texttt{S} sia gi\`a privo di duplicati garantisce che, se \texttt{count(x) == 0}, aggiungere \texttt{x} in coda mantenga l'invariante. Costo pessimo: $\Theta(n)$.
+
+\subsection{Rimozione senza Ordinamento (\texttt{erase}) e Metodi di Delega}
+Poich\'e l'ordine delle chiavi in memoria non \`e rilevante, per eliminare un elemento in posizione $i$ non serve far slittare tutti gli elementi successivi (che costerebbe $\Theta(n)$ spostamenti): si sovrascrive \texttt{S[i]} con l'ultimo elemento del vettore e si riduce la dimensione di una unit\`a.
+
+\begin{lstlisting}
+std::size_t erase(int x) {
+    for (std::size_t i = 0; i < S.size(); ++i) {
+        if (S[i] == x) {
+            S[i] = S.back();
+            S.pop_back();
+            return 1;
+        }
+    }
+    return 0;
+}
+
+std::size_t size() const { return S.size(); }
+bool empty() const { return S.empty(); }
+void clear() { S.clear(); }
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi metodi di \texttt{std::vector}}:
+\begin{itemize}
+    \item \texttt{S.back()}: restituisce un riferimento all'\emph{ultimo elemento} attualmente presente nel vettore \texttt{S} (ossia \texttt{S[S.size() - 1]}), in tempo $\Theta(1)$. Richiede che il vettore non sia vuoto (condizione garantita dal fatto che abbiamo appena trovato \texttt{S[i] == x}).
+    \item \texttt{S.pop\_back()}: rimuove l'ultimo elemento del vettore riducendo \texttt{S.size()} di $1$, in tempo $\Theta(1)$. Non restituisce alcun valore (\texttt{void}), motivo per cui prima occorre copiare il valore con \texttt{S[i] = S.back();}.
+    \item \texttt{S.empty()}: restituisce \texttt{true} se il vettore non contiene elementi (\texttt{size() == 0}), \texttt{false} altrimenti, in tempo $\Theta(1)$.
+    \item \texttt{S.clear()}: rimuove tutti gli elementi dal vettore portando la sua dimensione a $0$, in tempo $\Theta(n)$ (poich\'e distrugge gli $n$ elementi contenuti).
+\end{itemize}
+
+\textbf{Casi limite e debug}:
+\begin{itemize}
+    \item Se $x$ \`e l'ultimo elemento del vettore ($i = \text{size} - 1$), \texttt{S[i] = S.back()} \`e un'auto-assegnazione innocua e \texttt{pop\_back()} lo rimuove regolarmente.
+    \item Se $x$ \`e assente, il ciclo termina e restituisce $0$ senza alterare \texttt{S}.
+    \item Omettendo volontariamente \texttt{S.pop\_back()}, dopo \texttt{erase(2)} su \texttt{[7, 2, 9, 4]} il vettore diventa \texttt{[7, 4, 9, 4]}: \texttt{size()} resta invariata e \texttt{4} viene duplicato, violando l'invariante di rappresentazione.
+\end{itemize}
+
+Un test minimo riproducibile verifica in sequenza stato vuoto, inserimento con duplicato, ricerca e rimozione:
+\begin{lstlisting}
+#include <cassert>
+
+int main() {
+    Dizionario D;
+    assert(D.empty());
+    D.insert(7); D.insert(2); D.insert(7);
+    assert(D.size() == 2);
+    assert(D.count(7) == 1);
+    assert(D.erase(2) == 1);
+    assert(D.erase(2) == 0);
+    assert(D.count(2) == 0);
+}
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi costrutti}:
+\begin{itemize}
+    \item \texttt{\#include <cassert>} e \texttt{assert(condizione)}: macro di verifica usata nei test. Se \texttt{condizione} \`e vera, l'esecuzione prosegue normalmente; se \`e falsa, il programma si interrompe immediatamente segnalando il file e la riga esatta del fallimento.
+\end{itemize}
+
+\subsection{Modularizzazione (\texttt{.hpp}), Template di Classe e Sostituibilit\`a}
+Per rendere il componente riutilizzabile in pi\`u file sorgente, la definizione della classe viene spostata in un file header \texttt{dizionario.hpp} e generalizzata affinch\'e possa ospitare chiavi di qualsiasi tipo (non solo \texttt{int}, ma anche \texttt{std::string}, \texttt{double}, ecc.).
+
+\begin{lstlisting}
+#ifndef DIZIONARIO_HPP
+#define DIZIONARIO_HPP
+
+#include <vector>
+#include <cstddef>
+
+template <typename Key>
+class Dizionario {
+private:
+    std::vector<Key> S;
+public:
+    std::size_t count(const Key& x) const {
+        for (const auto& y : S)
+            if (y == x) return 1;
+        return 0;
+    }
+    void insert(const Key& x) {
+        if (count(x) == 0) S.push_back(x);
+    }
+    std::size_t erase(const Key& x) {
+        for (std::size_t i = 0; i < S.size(); ++i) {
+            if (S[i] == x) {
+                S[i] = S.back();
+                S.pop_back();
+                return 1;
+            }
+        }
+        return 0;
+    }
+    std::size_t size() const { return S.size(); }
+    bool empty() const { return S.empty(); }
+    void clear() { S.clear(); }
+};
+
+#endif
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi costrutti C++}:
+\begin{itemize}
+    \item \texttt{\#ifndef DIZIONARIO\_HPP}, \texttt{\#define DIZIONARIO\_HPP}, \texttt{\#endif}: sono le \textbf{include guard} (guardie di inclusione). Impediscono che il contenuto del file venga copiato pi\`u volte nella stessa unit\`a di compilazione se \texttt{dizionario.hpp} viene incluso da file diversi, evitando errori di ridefinizione della classe.
+    \item \texttt{\#include "dizionario.hpp"} vs \texttt{\#include <vector>}: le virgolette \texttt{"..."} indicano al preprocessore di cercare il file prima nella cartella locale del progetto; le parentesi angolari \texttt{<...>} cercano nelle cartelle della libreria standard di sistema.
+    \item \texttt{template <typename Key>}: dichiara un \textbf{template di classe}. \texttt{Key} \`e un parametro di tipo generico: quando il client scrive \texttt{Dizionario<int>} oppure \texttt{Dizionario<std::string>}, il compilatore genera automaticamente una versione della classe sostituendo \texttt{Key} con il tipo specificato. L'unico requisito imposto al tipo \texttt{Key} dai nostri algoritmi \`e che supporti l'operatore di confronto \texttt{==}. Nei template, le definizioni dei metodi devono restare visibili nell'header \texttt{.hpp}.
+    \item \texttt{const Key\& x} e \texttt{const auto\& y}: passando e iterando gli elementi per \emph{riferimento costante} (\texttt{const ...\&}), si evitano copie inutili e costose in memoria qualora \texttt{Key} sia un oggetto pesante (come una stringa lunga), impedendo al contempo di modificarlo.
+\end{itemize}
+
+Per verificare la sostituibilit\`a con la libreria standard C++, il client utilizza la compilazione condizionale:
+
+\begin{lstlisting}
+#if 0
+    #include <unordered_set>
+    template <typename Key>
+    using Dizionario = std::unordered_set<Key>;
+#else
+    #include "dizionario.hpp"
+#endif
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi costrutti C++}:
+\begin{itemize}
+    \item \texttt{\#if 0 ... \#else ... \#endif}: direttive del preprocessore per la \textbf{compilazione condizionale}. Con \texttt{\#if 0}, il primo blocco viene ignorato dal compilatore e viene compilato il ramo \texttt{\#else} (la nostra classe). Cambiando \texttt{0} in \texttt{1}, si compila il primo ramo senza dover riscrivere il codice del \texttt{main}.
+    \item \texttt{template <typename Key> using Dizionario = std::unordered\_set<Key>;}: crea un \textbf{alias di template} (\texttt{using}). Permette di usare il nome \texttt{Dizionario<T>} nel codice client come sinonimo diretto di \texttt{std::unordered\_set<T>}, abilitando il \emph{differential testing} (confronto automatico dei risultati tra le due implementazioni).
+\end{itemize}
+
+Nella \textbf{versione 2} di \texttt{PROJECT\_CONTEXT.md} si consolidano infine la rappresentazione, l'invariante, la tabella delle complessit\`a asintotiche ($\Theta(n)$ per \texttt{count}, \texttt{insert}, \texttt{erase}, \texttt{clear}; $\Theta(1)$ per \texttt{size}, \texttt{empty}), l'esito dei test eseguiti e il registro delle decisioni progettuali.
+
+\subsection{Sfida Finale ed Estensione Sperimentale}
+Come verifica di autonomia, viene richiesto di scrivere una funzione che, dato un \texttt{std::vector<int>}, costruisca il vettore dei valori distinti utilizzando esclusivamente \texttt{count} e \texttt{insert}:
+
+\begin{lstlisting}
+std::vector<int> valoriDistinti(const std::vector<int>& V) {
+    Dizionario<int> D;
+    std::vector<int> res;
+    for (int x : V) {
+        if (D.count(x) == 0) {
+            D.insert(x);
+            res.push_back(x);
+        }
+    }
+    return res;
+}
+\end{lstlisting}
+Con \texttt{Dizionario<int>} basato su \texttt{std::vector} non ordinato, ciascuna delle $n$ iterazioni esegue \texttt{count} e \texttt{insert} in tempo $O(n)$, portando la complessit\`a complessiva nel caso pessimo a $\Theta(n^2)$ (mentre con \texttt{std::unordered\_set} il costo medio scenderebbe a $\Theta(n)$).
+
+Nell'estensione sperimentale finale, si confrontano tre strategie algoritmiche per calcolare l'intersezione tra due vettori $A$ e $B$ privi di duplicati, misurando i tempi di esecuzione con \texttt{std::chrono::steady\_clock} su copie identiche dei dati di input:
+\begin{enumerate}
+    \item \textbf{Strategia 1 (\texttt{intersezione\_dizionario})}: inserisce gli elementi di $A$ in un \texttt{Dizionario} e interroga \texttt{count(x)} per ciascun elemento di $B$.
+    \item \textbf{Strategia 2 (\texttt{intersezione\_binaria})}: ordina $A$ con \texttt{std::sort} in $\Theta(n \log n)$ ed esegue una ricerca binaria (\texttt{std::binary\_search}) per ciascuno degli $m$ elementi di $B$, con costo $\Theta((n + m) \log n)$.
+    \item \textbf{Strategia 3 (\texttt{intersezione\_merge})}: ordina entrambi i vettori e li scorre simultaneamente con due indici in tempo lineare $\Theta(n + m)$ dopo l'ordinamento, per un totale di $\Theta(n \log n + m \log m)$.
+\end{enumerate}
+
+\begin{lstlisting}
+using FuncPtr = std::vector<int> (*)(std::vector<int>&, std::vector<int>&);
+
+const std::vector<FuncPtr> funzioni = {
+    intersezione_dizionario,
+    intersezione_binaria,
+    intersezione_merge
+};
+\end{lstlisting}
+
+\textbf{Spiegazione dei nuovi costrutti C++}:
+\begin{enumerate}
+    \item \verb|using FuncPtr = std::vector<int> (*)(std::vector<int>\&, std::vector<int>\&);|: 
+        definisce un alias di tipo chiamato \texttt{FuncPtr} che rappresenta un \textbf{puntatore a funzione}.
+        Indica l'indirizzo di una qualsiasi funzione che accetta due riferimenti a \texttt{std::vector<int>} e restituisce un \texttt{std::vector<int>}. 
+        Questo permette di inserire le tre funzioni di intersezione dentro un unico vettore \texttt{funzioni} e testarle ciclicamente in modo uniforme.
+\end{enumerate}
+
+\newpage
+
+\section{Alberi binari}
+
+\subsection{Definizione induttiva e terminologia}
+Un \textbf{albero binario} $T$ su un insieme di elementi (o chiavi) è una struttura dati gerarchica definita in modo induttivo (ricorsivo) come segue:
+\begin{itemize}
+    \item \textbf{Caso base:} L'albero vuoto $T = \emptyset$ è un albero binario valido, privo di nodi.
+    \item \textbf{Passo induttivo:} Dato un elemento $r$ (detto \textbf{radice}) e due alberi binari disgiunti $T_L$ e $T_R$, la struttura ottenuta collegando $r$ come genitore delle radici di $T_L$ (detto \textbf{sottoalbero sinistro}) e di $T_R$ (detto \textbf{sottoalbero destro}) è un albero binario.
+\end{itemize}
+Dal punto di vista insiemistico, un albero binario non vuoto corrisponde a una 3-partizione dell'insieme delle chiavi $S = S_L \cup \{r\} \cup S_R$, dove l'ordine tra il figlio sinistro e il figlio destro è strutturalmente significativo (a differenza degli alberi generici non ordinati, avere un solo figlio sinistro è distinto dall'avere un solo figlio destro).
+
+Si introducono le seguenti definizioni strutturali per un nodo $u \in T$:
+\begin{itemize}
+    \item \textbf{Genitore e figli:} Se $v$ è la radice del sottoalbero sinistro (risp. destro) di $u$, allora $v$ è il \textbf{figlio sinistro} (risp. \textbf{figlio destro}) di $u$, e $u$ è il \textbf{genitore} di $v$. Ogni nodo diverso dalla radice dell'intero albero ha un unico genitore; la radice non ha genitore.
+    \item \textbf{Foglia e nodo interno:} Un nodo $u$ privo di figli (ovvero entrambi i sottoalberi sinistro e destro sono vuoti) è detto \textbf{foglia} (o nodo esterno). Un nodo che possiede almeno un figlio (sinistro, destro o entrambi) è detto \textbf{nodo interno}.
+    \item \textbf{Cammino, antenato e discendente:} Un cammino dal nodo $u_0$ al nodo $u_k$ è una sequenza di nodi $(u_0, u_1, \dots, u_k)$ tale che $u_{i}$ è genitore di $u_{i+1}$ per ogni $0 \le i < k$. La lunghezza del cammino è $k$ (numero di archi attraversati). Se esiste un cammino da $a$ a $u$, allora $a$ è un \textbf{antenato} di $u$ e $u$ è un \textbf{discendente} di $a$. Ogni nodo è antenato e discendente di se stesso (cammino di lunghezza $0$); se $a \neq u$, si parla di antenato/discendente \emph{proprio}.
+\end{itemize}
+
+\subsection{Rappresentazione in memoria in C++}
+In memoria dinamica, un albero binario viene rappresentato collegando nodi allocati sullo heap tramite puntatori. Un albero è identificato dal puntatore alla sua radice (\texttt{Nodo<T>* root}); l'albero vuoto è rappresentato dal puntatore nullo \texttt{nullptr}.
+
+\begin{lstlisting}
+template <typename T>
+struct Nodo {
+    T key;
+    Nodo<T>* left;
+    Nodo<T>* right;
+
+    Nodo(const T& k) : key(k), left(nullptr), right(nullptr) {}
+};
+\end{lstlisting}
+In questa rappresentazione esplicita basata su puntatori, un albero con $n$ nodi richiede esattamente $2n$ campi puntatore: poiché ogni nodo diverso dalla radice è puntato da esattamente un genitore, $n - 1$ puntatori sono non nulli (corrispondenti agli archi dell'albero), mentre i restanti $2n - (n - 1) = n + 1$ puntatori hanno valore \texttt{nullptr}.
+
+\subsection{Problemi decomponibili sugli alberi ed esempio guida}
+La definizione induttiva dell'albero binario suggerisce naturalmente la progettazione di algoritmi ricorsivi secondo il paradigma \emph{divide-et-impera}. Un problema computazionale su un albero binario si dice \textbf{decomponibile} se la soluzione per l'albero radicato in $u$ può essere calcolata risolvendo ricorsivamente lo stesso problema sul sottoalbero sinistro (\texttt{u->left}) e sul sottoalbero destro (\texttt{u->right}), per poi combinare tali risultati parziali con l'informazione locale contenuta in $u$.
+
+\begin{lstlisting}
+TipoRisultato decomponibile(Nodo<T>* u) {
+    if (u == nullptr) {
+        return caso_base;
+    }
+    TipoRisultato risSX = decomponibile(u->left);
+    TipoRisultato risDX = decomponibile(u->right);
+    return ricombina(risSX, risDX, u);
+}
+\end{lstlisting}
+Il flusso dell'informazione è \textbf{bottom-up} (dalle foglie verso la radice). La correttezza si dimostra per \emph{induzione strutturale}: si verifica che il caso base restituisca il valore corretto per l'albero vuoto e, assumendo per ipotesi induttiva che le chiamate su \texttt{u->left} e \texttt{u->right} producano i risultati corretti sui rispettivi sottoalberi, si dimostra che \texttt{ricombina} produce il risultato corretto per il sottoalbero radicato in $u$.
+
+\textbf{Esempio guida:} Si consideri l'albero binario $T_{ex}$ avente radice con chiave \texttt{5}(per accedere all'albero basta solo il suo inirizzo). Il figlio sinistro di \texttt{5} è il nodo \texttt{8} (che sta nella seconda colonna). Il figlio destro di \texttt{5} è il nodo \texttt{11}(che sta nella terza colonna). A sua volta, il nodo \texttt{11} ha come figlio sinistro il nodo \texttt{3} (che ha figlio sinistro \texttt{1} e figlio destro \texttt{7}, entrambi foglie) e come figlio destro il nodo \texttt{4} (che ha come unico figlio sinistro la foglia \texttt{2}). L'albero $T_{ex}$ possiede $8$ nodi in totale, di cui $4$ nodi interni (\texttt{5, 11, 3, 4}) e $4$ foglie (\texttt{8, 1, 7, 2}).
+
+\subsection{Dimensione, altezza e profondità}
+Tre metriche fondamentali caratterizzano la struttura di un albero binario e dei suoi nodi:
+\begin{enumerate}
+    \item \textbf{Dimensione (\texttt{DimTree}):} È il numero totale $n$ di nodi presenti nell'albero.
+     È un problema decomponibile bottom-up(cioè in modo ricorsivo): l'albero vuoto ha dimensione $0$, mentre un albero non vuoto
+      ha dimensione pari a $1$ (la radice visto che escludiamo nella prima riga il caso di albero vuoto) sommato alle dimensioni dei due sottoalberi di destra e di sinistra.
+\begin{lstlisting}
+template <typename T>
+int DimTree(Nodo<T>* u) {
+    if (u == nullptr) return 0;
+    return 1 + DimTree(u->left) + DimTree(u->right);
+}
+\end{lstlisting}
+    Nell'esempio guida $T_{ex}$, \texttt{DimTree(root)} restituisce $8$. Per avere la somma si sostiuisce a 1 u->p
+
+    \item \textbf{Altezza (\texttt{HeightTree}):} 
+    L'altezza di un nodo $u$ è la lunghezza massima  di un cammino discendente che parte da $u$ e termina in una foglia del suo sottoalbero (numero di archi partendo dall'elemento più in basso sotto di lui).
+     L'altezza dell'intero albero coincide con l'altezza della sua radice. Per convenzione formale, l'albero vuoto ha altezza $-1$, cosicché una singola foglia abbia altezza $1 + \max(-1, -1) = 0$.
+\begin{lstlisting}
+template <typename T>
+int HeightTree(Nodo<T>* u) {
+    if (u == nullptr) return -1;
+    int hSX = HeightTree(u->left);
+    int hDX = HeightTree(u->right);
+    return 1 + std::max(hSX, hDX);
+}
+\end{lstlisting}
+    Nell'esempio guida $T_{ex}$, i cammini più lunghi dalla radice alle foglie sono \texttt{5 -> 11 -> 3 -> 1}, \texttt{5 -> 11 -> 3 -> 7} e \texttt{5 -> 11 -> 4 -> 2}, tutti formati da $3$ archi; pertanto l'altezza dell'albero è $h = 3$. Un albero binario con $n \ge 1$ nodi ha altezza compresa tra $\lfloor \log_2 n \rfloor$ (albero completo/bilanciato) e $n - 1$ (albero degenere).
+
+    \item \textbf{Profondità (\texttt{PrintDepth}):} La profondità di un nodo $u$ è la lunghezza (numero di archi) dell'unico cammino che collega la radice dell'albero a $u$. La radice ha profondità $0$; se un nodo ha profondità $d$, i suoi figli hanno profondità $d + 1$. A differenza di dimensione e altezza, il calcolo della profondità segue uno schema \textbf{top-down}: il valore corrente viene passato come parametro dalla radice verso le foglie.
+\begin{lstlisting}
+template <typename T>
+void PrintDepth(Nodo<T>* u, int d) {
+    if (u == nullptr) return;
+    std::cout << "Nodo " << u->key << ": profondita " << d << "\n";
+    PrintDepth(u->left, d + 1);
+    PrintDepth(u->right, d + 1);
+}
+\end{lstlisting}
+    Nell'esempio guida $T_{ex}$, il nodo \texttt{4} ha profondità $2$ (cammino \texttt{5 -> 11 -> 4}) e altezza $1$ (cammino \texttt{4 -> 2}).
+\end{enumerate}
+\textbf{Analisi della complessità:} Tutti e tre gli algoritmi visitano ogni nodo dell'albero esattamente una volta, effettuando un numero costante di operazioni per nodo: il tempo di esecuzione è quindi $\Theta(n)$. Lo spazio ausiliario è determinato dalla massima profondità dello stack delle chiamate ricorsive, che è pari a $h + 2$ (includendo la chiamata sui puntatori nulli delle foglie più profonde), quindi $O(h + 1)$.
+
+\subsection{Visite ricorsive e deallocazione}
+Una \textbf{visita} (o attraversamento) di un albero binario è una procedura sistematica che permette di esaminare ogni nodo dell'albero esattamente una volta. A seconda dell'ordine relativo in cui vengono elaborati la radice $u$, il sottoalbero sinistro $T_L$ e il sottoalbero destro $T_R$, si definiscono tre visite ricorsive fondamentali:
+\begin{itemize}
+    \item \textbf{Visita anticipata (Preorder):} Si elabora prima la radice $u$, poi si visita ricorsivamente $T_L$, infine si visita ricorsivamente $T_R$.
+    \emph{Sequenza sull'esempio guida $T_{ex}$:} \texttt{5, 8, 11, 3, 1, 7, 4, 2}.
+    \item \textbf{Visita simmetrica (Inorder):} Si visita ricorsivamente $T_L$, poi si elabora la radice $u$, infine si visita ricorsivamente $T_R$.
+    \emph{Sequenza sull'esempio guida $T_{ex}$:} \texttt{8, 5, 1, 3, 7, 11, 2, 4}.
+    \item \textbf{Visita posticipata (Postorder):} Si visita ricorsivamente $T_L$, poi si visita ricorsivamente $T_R$, infine si elabora la radice $u$.
+    \emph{Sequenza sull'esempio guida $T_{ex}$:} \texttt{8, 1, 7, 3, 2, 4, 11, 5}.
+\end{itemize}
+
+\textbf{Deallocazione sicura della memoria (\texttt{DeleteTree}):} Quando un albero allocato dinamicamente non è più necessario, occorre liberare la memoria di tutti i suoi nodi per evitare \emph{memory leak}. Tale operazione deve essere eseguita obbligatoriamente secondo una \textbf{visita posticipata}: se si deallocasse la radice $u$ prima dei suoi figli, i puntatori \texttt{u->left} e \texttt{u->right} non sarebbero più validamente accessibili (comportamento indefinito / \emph{dangling pointer}).
+\begin{lstlisting}
+template <typename T>
+void DeleteTree(Nodo<T>* u) {
+    if (u == nullptr) return;
+    DeleteTree(u->left);
+    DeleteTree(u->right);
+    delete u;
+}
+\end{lstlisting}
+Tutte le visite e la deallocazione hanno complessità temporale $\Theta(n)$ e complessità spaziale $O(h + 1)$.
+
+\section{Alberi di ricerca binaria (ABR)}
+
+\subsection{Proprietà fondamentale e costruzione da un vettore ordinato}
+Un \textbf{Albero Binario di Ricerca (ABR)} è un albero binario le cui chiavi appartengono a un insieme totalmente ordinato e soddisfano la seguente \textbf{proprietà di ricerca binaria} (o proprietà ABR):
+\begin{quote}
+Per $ogni nodo$ $u$ dell'albero:
+\begin{itemize}
+    \item ogni nodo $x$ appartenente al sottoalbero sinistro di $u$ ha chiave strettamente minore di quella di $u$ ($x.\text{key} < u.\text{key}$);
+    \item ogni nodo $y$ appartenente al sottoalbero destro di $u$ ha chiave strettamente maggiore di quella di $u$ ($y.\text{key} > u.\text{key}$).
+\end{itemize}
+\end{quote}
+Si osservi che tale proprietà è \emph{globale} rispetto ai sottoalberi e non meramente locale ai figli immediati: non è sufficiente che \texttt{u->left->key < u->key < u->right->key}, poiché anche il massimo elemento del sottoalbero sinistro deve essere minore di \texttt{u->key} e il minimo del sottoalbero destro deve essere maggiore di \texttt{u->key}. Nella definizione standard si assume l'assenza di chiavi duplicate.
+
+\textbf{Costruzione da un vettore ordinato (\texttt{BuildTree}):} Dato un vettore $A$ di $n$ elementi strettamente crescenti delimitato dagli indici \texttt{[sx, dx]}, è possibile costruire un ABR bilanciato scegliendo come radice l'elemento mediano \texttt{cx = (sx + dx) / 2} e costruendo ricorsivamente il sottoalbero sinistro sulla porzione \texttt{[sx, cx - 1]} e il sottoalbero destro sulla porzione \texttt{[cx + 1, dx]}.
+\begin{lstlisting}
+template <typename T>
+Nodo<T>* BuildTree(const std::vector<T>& A, int sx, int dx) {
+    if (sx > dx) return nullptr;
+    int cx = sx + (dx - sx) / 2;
+    Nodo<T>* u = new Nodo<T>(A[cx]);
+    u->left = BuildTree(A, sx, cx - 1);
+    u->right = BuildTree(A, cx + 1, dx);
+    return u;
+}
+\end{lstlisting}
+\textbf{Correttezza e analisi:} La correttezza discende per induzione strutturale dal fatto che $A$ è ordinato: tutti gli elementi in $[sx, cx - 1]$ sono strettamente minori di $A[cx]$ e tutti quelli in $[cx + 1, dx]$ sono strettamente maggiori di $A[cx]$. Poiché a ogni livello la dimensione del sottoproblema viene almeno dimezzata, l'altezza dell'albero prodotto è $h = \lfloor \log_2 n \rfloor = \Theta(\log n)$. L'equazione di ricorrenza del tempo è $T(n) = 2T(n/2) + \Theta(1)$, che per il Master Theorem risolve a $\Theta(n)$, con spazio sullo stack $O(\log n)$.
+
+\subsection{Esempio guida e visita simmetrica}
+\textbf{Esempio guida:} Inserendo sequenzialmente le chiavi \texttt{8, 3, 10, 1, 6, 14, 4, 7, 13} in un ABR inizialmente vuoto, si ottiene un albero con radice \texttt{8}. Il sottoalbero sinistro ha radice \texttt{3} (con figlio sinistro \texttt{1} e figlio destro \texttt{6}, il quale a sua volta ha figli \texttt{4} e \texttt{7}). Il sottoalbero destro ha radice \texttt{10} (priva di figlio sinistro, con figlio destro \texttt{14}, il quale ha figlio sinistro \texttt{13}). Questo ABR conta $9$ nodi e ha altezza $3$.
+
+\textbf{Visita simmetrica (Inorder) su un ABR:} Applicando la visita simmetrica a un qualsiasi ABR, le chiavi dei nodi vengono stampate in \textbf{ordine strettamente crescente}.
+\begin{lstlisting}
+template <typename T>
+void InorderPrint(Nodo<T>* u) {
+    if (u == nullptr) return;
+    InorderPrint(u->left);
+    std::cout << u->key << " ";
+    InorderPrint(u->right);
+}
+\end{lstlisting}
+\emph{Dimostrazione per induzione:} Per l'albero vuoto la proprietà è banalmente vera. Per un nodo $u$, per ipotesi induttiva \texttt{InorderPrint(u->left)} stampa tutte le chiavi del sottoalbero sinistro in ordine crescente; tali chiavi sono tutte minori di \texttt{u->key} per la proprietà ABR. Successivamente viene stampata \texttt{u->key}, e infine \texttt{InorderPrint(u->right)} stampa in ordine crescente tutte le chiavi del sottoalbero destro, che sono tutte maggiori di \texttt{u->key}. Nell'esempio guida, la visita simmetrica produce esattamente \texttt{1, 3, 4, 6, 7, 8, 10, 13, 14} in tempo $\Theta(n)$.
+
+\subsection{Dimensione e altezza}
+Poiché ogni ABR è a tutti gli effetti un albero binario, il calcolo del numero di nodi e dell'altezza non richiede algoritmi dedicati: si utilizzano invariate le funzioni \texttt{DimTree} e \texttt{HeightTree} definite per gli alberi binari generici, entrambe con tempo di esecuzione $\Theta(n)$ e spazio ausiliario $O(h + 1)$.
+
+\subsection{Ricerca di una chiave e inserimento}
+La proprietà ABR consente di implementare le operazioni dinamiche del tipo di dato astratto Dizionario seguendo un singolo cammino dalla radice verso le foglie, scartando a ogni passo un intero sottoalbero.
+
+\textbf{Ricerca di una chiave (\texttt{Ricerca}):} Data una chiave $k$ e la radice $u$, se $u$ è nullo la chiave non è presente; se $k = u.\text{key}$ si restituisce il puntatore $u$; se $k < u.\text{key}$ la ricerca prosegue esclusivamente nel sottoalbero sinistro; se $k > u.\text{key}$ esclusivamente nel sottoalbero destro.
+\begin{lstlisting}
+template <typename T>
+Nodo<T>* Ricerca(Nodo<T>* u, const T& k) {
+    if (u == nullptr || u->key == k) {
+        return u;
+    }
+    if (k < u->key) {
+        return Ricerca(u->left, k);
+    } else {
+        return Ricerca(u->right, k);
+    }
+}
+\end{lstlisting}
+
+\textbf{Inserimento di una chiave (\texttt{Inserisci}):} Per inserire un elemento $e$ mantenendo valida la proprietà ABR, si percorre l'albero esattamente come nella ricerca fino a raggiungere un puntatore \texttt{nullptr}, nel quale viene allocato il nuovo nodo foglia. Se la chiave $e$ è già presente nell'albero ($e = u.\text{key}$), l'albero non viene modificato (gestione senza duplicati).
+\begin{lstlisting}
+template <typename T>
+Nodo<T>* Inserisci(Nodo<T>* u, const T& e) {
+    if (u == nullptr) {
+        return new Nodo<T>(e);
+    }
+    if (e < u->key) {
+        u->left = Inserisci(u->left, e);
+    } else if (e > u->key) {
+        u->right = Inserisci(u->right, e);
+    }
+    return u;
+}
+\end{lstlisting}
+\textbf{Complessità:} Sia \texttt{Ricerca} che \texttt{Inserisci} visitano al più un nodo per ciascun livello dell'albero. Pertanto, il tempo di esecuzione nel caso peggiore è $O(h + 1)$, dove $h$ è l'altezza corrente dell'ABR:
+\begin{itemize}
+    \item Se l'albero è bilanciato ($h = \Theta(\log n)$), entrambe le operazioni costano $\Theta(\log n)$.
+    \item Se le chiavi vengono inserite in ordine crescente o decrescente, l'ABR degenera in una lista lineare di altezza $h = n - 1$, portando il costo delle operazioni a $\Theta(n)$ (per evitare tale degenerazione si ricorre ad alberi autobilancianti come gli alberi AVL o Red-Black).
+\end{itemize}
+
+\section{Tabelle hash}
+
+\subsection{Motivazione e funzioni hash}
+Gli algoritmi di ricerca basati esclusivamente sul confronto tra chiavi (ricerca binaria, alberi ABR) non possono scendere al di sotto 
+del limite inferiore $\Omega(\log n)$ nel caso peggiore. Le \textbf{tabelle hash} superano tale barriera rinunciando all'ordinamento totale degli elementi
+ e sfruttando la rappresentazione numerica delle chiavi tramite operazioni aritmetiche
+ e \emph{bitwise} per calcolare direttamente la posizione in memoria in tempo atteso costante $O(1)$.
+
+Sia $U$ l'\textbf{universo delle chiavi} (l'insieme di tutte le possibili chiavi valide, tipicamente molto grande) e sia $K \subseteq U$ l'insieme delle $n = |K|$ chiavi effettivamente memorizzate nella struttura, all'interno di un array $T[0 \dots m-1]$ di $m$ celle (detti \emph{bucket} o \emph{slot}). Una \textbf{funzione hash} è una funzione deterministica totale:
+\[
+h : U \longrightarrow \{0, 1, \dots, m - 1\}
+\]
+che associa a ogni chiave $k \in U$ un indice valido $h(k)$ nella tabella. Una buona funzione hash deve essere valutabile in tempo $O(1)$
+ e deve distribuire le chiavi dell'universo nel modo più uniforme possibile tra gli $m$ indici che sono scelti in modo da essere molto più piccoli di U(ipotesi di \emph{hashing uniforme semplice}).
+
+\subsection{Esempi di funzioni hash}
+\begin{itemize}
+    \item \textbf{Metodo della divisione (resto):} Per chiavi intere, si definisce $h(k) = k \bmod m$. È buona norma scegliere $m$ come numero primo non vicino a una potenza di $2$ o di $10$, affinché l'indice dipenda da tutti i bit della chiave. In C++, poiché l'operatore \texttt{\%} su interi negativi può restituire un resto negativo, è indispensabile normalizzare il risultato:
+\begin{lstlisting}
+int hash_div(int k, int m) {
+    int r = k % m;
+    return (r < 0) ? r + m : r;
+}
+\end{lstlisting}
+
+    \item \textbf{Hashing universale:} Poiché per qualunque funzione hash deterministica fissa esiste un sottoinsieme avverso di chiavi che collidono tutte nella stessa cella, l'\textbf{hashing universale} sceglie casualmente all'inizializzazione della tabella una funzione $h$ da una famiglia $\mathcal{H}$ di funzioni hash. Una famiglia $\mathcal{H}$ si dice \emph{universale} se, per ogni coppia di chiavi distinte $x \neq y \in U$, il numero di funzioni $h \in \mathcal{H}$ tali che $h(x) = h(y)$ è al più $|\mathcal{H}| / m$ (probabilità di collisione $\le 1/m$). Una costruzione classica fissa un numero primo $p > \max(U)$ e definisce:
+    \[
+    h_{a,b}(x) = ((a x + b) \bmod p) \bmod m
+    \]
+    scegliendo uniformemente a caso $a \in \{1, \dots, p-1\}$ e $b \in \{0, \dots, p-1\}$.
+
+    \item \textbf{XOR di blocchi (folding bit a bit):} Quando la dimensione della tabella è una potenza di due, $m = 2^k$, si suddivide la rappresentazione binaria della chiave $x$ in $s$ blocchi consecutivi $x_1, x_2, \dots, x_s$ ciascuno lungo $k$ bit, e li si combina tramite l'operatore OR esclusivo
+    (ritorna 1 se e solo se i bit confrontati sono diversi ES: $100 \oplus 010 = 110 $):
+    \[
+    h(x) = x_1 \oplus x_2 \oplus \dots \oplus x_s
+    \]
+
+    \item \textbf{Hash polinomiale delle stringhe:} Una stringa $s = s_0 s_1 \dots s_{\ell-1}$ su un alfabeto di dimensione $\sigma$ (es. $\sigma = 128$ o $256$, oppure un primo come $31$ o $53$) viene interpretata come un intero in base $\sigma$: $\sum_{i=0}^{\ell-1} s_i \sigma^{\ell - 1 - i}$. Per evitare overflow interi e calcolare il valore in tempo lineare $O(\ell)$, si applica la regola di Horner eseguendo il modulo $m$ a ogni iterazione:
+\begin{lstlisting}
+int hash_string(const std::string& s, int m, int sigma = 31) {
+    long long h = 0;
+    for (unsigned char c : s) {
+        h = (h * sigma + c) % m;
+    }
+    return static_cast<int>(h);
+}
+\end{lstlisting}
+
+    \item \textbf{Hash crittografici:} Funzioni come SHA-256 (mentre MD5 e SHA-1 sono oggi crittograficamente compromesse) producono digest a lunghezza fissa progettati per garantire la resistenza alle collisioni intenzionali (difficoltà computazionale nel trovare $x \neq y$ con $h(x) = h(y)$) e l'effetto valanga. Non sono impiegate nelle tabelle hash standard in memoria perché computazionalmente troppo lente rispetto alle funzioni aritmetiche.
+\end{itemize}
+
+\subsection{Collisioni e loro gestione}
+Poiché nella pratica $|U| \gg m$, per il principio dei cassetti (\emph{pigeonhole principle}) è matematicamente inevitabile che esistano chiavi distinte $x \neq y$ tali che $h(x) = h(y)$: tale evento prende il nome di \textbf{collisione}. Si definisce \textbf{fattore di carico} della tabella il rapporto:
+\[
+\alpha = \frac{n}{m}
+\]
+che indica il numero medio di chiavi memorizzate per cella. Esistono due paradigmi principali per risolvere le collisioni:
+
+\begin{enumerate}
+    \item \textbf{Concatenamento (Liste di trabocco / Chaining):} Ogni cella $T[i]$ contiene il puntatore (o l'oggetto) a una collezione dinamica (lista concatenata o \texttt{std::vector<T>}) che raccoglie tutte le chiavi $k \in K$ tali che $h(k) = i$.
+    \begin{itemize}
+        \item \emph{Inserimento:} Si calcola $i = h(k)$, si verifica che $k$ non sia già in $T[i]$ e la si appende in coda (\texttt{T[i].push\_back(k)}).
+        \item \emph{Ricerca:} Si calcola $i = h(k)$ e si scansiona linearmente $T[i]$.
+        \item \emph{Cancellazione:} Individuata la chiave in posizione $j$ dentro il vettore \texttt{T[i]}, se l'ordine interno al bucket non conta, la si può rimuovere in tempo $O(1)$ sovrascrivendola con l'ultimo elemento (\texttt{T[i][j] = T[i].back(); T[i].pop\_back();}).
+        \item \emph{Complessità:} Sotto ipotesi di hashing uniforme semplice, la lunghezza attesa di ciascun bucket è $\alpha = n/m$. Pertanto ricerca, inserimento e cancellazione hanno tempo atteso $\Theta(1 + \alpha)$. Mantenendo $m = \Theta(n)$, si ha $\alpha = O(1)$ e quindi operazioni in tempo atteso $\Theta(1)$ (nel caso pessimo in cui tutte le chiavi collidano nella stessa cella, il tempo degenera a $\Theta(n)$).
+    \end{itemize}
+
+    \item \textbf{Indirizzamento aperto (Open Addressing):} Tutte le chiavi risiedono direttamente all'interno dell'array $T[0 \dots m-1]$ senza strutture esterne (pertanto deve sempre valere $n \le m$, ossia $\alpha \le 1$). In caso di collisione, si esamina una sequenza deterministica di celle alternative (sequenza di ispezione o \emph{probing}) definita da una funzione $h(k, i)$ per $i = 0, 1, \dots, m-1$.
+    \begin{itemize}
+        \item \emph{Scansione lineare (Linear Probing):} La sequenza di ispezione è $h(k, i) = (h'(k) + i) \bmod m$. Sebbene sia molto efficiente rispetto alla cache del processore (località spaziale), soffre del fenomeno del \textbf{clustering primario}: le celle occupate tendono ad aggregarsi in lunghi blocchi contigui che crescono sempre più rapidamente, degradando le prestazioni.
+        \item \emph{Cancellazione logica (Tombstones):} Con indirizzamento aperto non è lecito svuotare semplicemente una cella durante una cancellazione, poiché ciò interromperebbe la catena di ispezione di altre chiavi inserite successivamente che avevano subito collisione su quella cella. Si utilizza invece un marcatore speciale di \emph{cancellato} (\texttt{DELETED}): la ricerca continua oltre le celle \texttt{DELETED}, mentre l'inserimento può riutilizzarle.
+        \item \emph{Complessità:} Sotto ipotesi di hashing uniforme, il numero atteso di ispezioni per una ricerca senza successo è al più $\frac{1}{1 - \alpha}$ (ad esempio, per $\alpha = 0.5$ sono necessarie in media al più $2$ ispezioni; per $\alpha \to 1$ il costo diverge rapidamente).
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Tabelle hash e osservazioni finali}
+\textbf{Rehashing dinamico:} Quando il numero di chiavi $n$ cresce dinamicamente fino a far superare al fattore di carico $\alpha$ una soglia prefissata (es. $\alpha_{\max} = 0.75$ per il chaining o $0.5$ per l'indirizzamento aperto), si esegue il \textbf{rehashing}: si alloca una nuova tabella di dimensione $m' \approx 2m$, si aggiorna la funzione hash al nuovo modulo $m'$ e si reinseriscono tutte le $n$ chiavi esistenti. Sebbene un singolo rehashing costi $\Theta(n)$, la crescita geometrica della dimensione garantisce che il costo \textbf{ammortizzato} per singolo inserimento rimanga $\Theta(1)$.
+
+\textbf{Confronto tra dizionari nella libreria standard C++ (STL):}
+\begin{itemize}
+    \item \texttt{std::map} e \texttt{std::set} (implementati internamente tramite alberi Red-Black): garantiscono complessità $O(\log n)$ nel caso pessimo per ogni operazione, non richiedono funzioni hash ma solo un operatore di confronto (\texttt{<}), e mantengono le chiavi ordinate (consentendo iterazione ordinata, ricerca di minimo/massimo, successore/predecessore e query su intervalli).
+    \item \texttt{std::unordered\_map} e \texttt{std::unordered\_set} (implementati tramite tabelle hash con chaining): garantiscono tempo atteso $O(1)$ per ricerca, inserimento e cancellazione esatta, ma presentano caso pessimo $\Theta(n)$, richiedono una funzione hash e non preservano alcun ordinamento tra le chiavi.
+\end{itemize}
+
+\subsection{Dizionari e insiemi nella libreria standard C++ (STL)}
+La Standard Template Library (STL) del C++ mette a disposizione due famiglie principali di contenitori associativi per realizzare gli insiemi dinamici (chiavi singole) e i dizionari (coppie chiave-valore), distinte in base alla struttura dati sottostante:
+
+\begin{enumerate}
+    \item \textbf{Contenitori ordinati (\texttt{std::set} e \texttt{std::map}):}
+    \begin{itemize}
+        \item \emph{Definizione e struttura interna:} \texttt{std::set<T>} memorizza una collezione di chiavi univoche ordinate, mentre \texttt{std::map<K, V>} memorizza coppie chiave-valore \texttt{std::pair<const K, V>} con chiavi univoche. Entrambi sono implementati internamente tramite \textbf{alberi binari di ricerca autobilancianti} (tipicamente alberi \emph{Red-Black}), i quali garantiscono che l'altezza dell'albero rimanga sempre $h = O(\log n)$.
+        \item \emph{Requisiti sui tipi:} Il tipo delle chiavi deve supportare un ordinamento stretto debole (di default tramite l'operatore \texttt{<} oppure fornendo un comparatore personalizzato).
+        \item \emph{Complessità e proprietà:} Tutte le operazioni principali (\texttt{insert}, \texttt{erase}, \texttt{find}, \texttt{count}) hanno costo garantito $\Theta(\log n)$ anche nel caso pessimo. Poiché l'albero mantiene gli elementi ordinati, una visita tramite iteratori restituisce le chiavi in \textbf{ordine crescente} (corrispondente a una visita simmetrica) e consente operazioni di ordine come la ricerca del minimo (\texttt{begin()}), del massimo (\texttt{rbegin()}) e delle soglie (\texttt{lower\_bound}, \texttt{upper\_bound}) in tempo $O(\log n)$.
+    \end{itemize}
+
+    \item \textbf{Contenitori non ordinati (\texttt{std::unordered\_set} e \texttt{std::unordered\_map}):}
+    \begin{itemize}
+        \item \emph{Definizione e struttura interna:} \texttt{std::unordered\_set<T>} e \texttt{std::unordered\_map<K, V>} implementano rispettivamente insiemi e dizionari tramite \textbf{tabelle hash con concatenamento (liste di trabocco)} e rehashing automatico quando il fattore di carico supera la soglia massima (\texttt{max\_load\_factor()}, pari a $1.0$ per impostazione predefinita).
+        \item \emph{Requisiti sui tipi:} Non richiedono un ordinamento tra le chiavi, ma necessitano di una funzione hash (\texttt{std::hash<K>}) e di un operatore di uguaglianza (\texttt{==}) per gestire le collisioni nei bucket.
+        \item \emph{Complessità e proprietà:} Le operazioni di ricerca, inserimento e cancellazione hanno complessità temporale \textbf{attesa} $O(1)$ (ammortizzata per l'inserimento), ma possono degradare a $\Theta(n)$ nel caso pessimo (ad esempio in presenza di numerose collisioni o durante un'operazione di rehashing). Gli elementi non sono memorizzati secondo alcun ordine logico e non sono supportate ricerche per intervallo o di minimo/massimo in tempo sublineare.
+    \end{itemize}
+\end{enumerate}
+
+\begin{lstlisting}
+#include <iostream>
+#include <set>
+#include <unordered_set>
+
+void esempio_set() {
+    std::set<int> ordinato = {14, 3, 8, 3, 1}; // Contiene {1, 3, 8, 14}
+    ordinato.insert(6);                        // O(log n)
+    auto it = ordinato.lower_bound(5);         // Punta a 6, O(log n)
+
+    std::unordered_set<int> hash_set = {14, 3, 8, 3, 1};
+    hash_set.insert(6);                        // O(1) atteso
+    bool presente = (hash_set.find(8) != hash_set.end()); // O(1) atteso
+}
+\end{lstlisting}
+
+
+\section{Grafi: definizioni fondamentali}
+
+\subsection{Nodi, archi e orientamento}
+Un \textbf{grafo} è una coppia ordinata $G = (V, E)$, dove:
+\begin{itemize}
+    \item $V$ è un insieme finito e non vuoto di elementi detti \textbf{nodi} o \textbf{vertici}. Per comodità algoritmica, i nodi vengono spesso identificati con gli interi $V = \{0, 1, \dots, n - 1\}$, dove $n = |V|$ denota l'\emph{ordine} del grafo.
+    \item $E$ è un insieme di relazioni binarie tra elementi di $V$ dette \textbf{archi} (o spigoli), con $m = |E|$.
+\end{itemize}
+In base alla natura della relazione espressa dagli archi si distinguono due categorie fondamentali:
+\begin{itemize}
+    \item \textbf{Grafo orientato (digrafo):} Gli archi sono coppie ordinate $(u, v) \in V \times V$. L'arco $(u, v)$ è diretto dal nodo di partenza $u$ (coda) al nodo di arrivo $v$ (testa), ed è distinto dall'arco opposto $(v, u)$. Un arco $(u, u)$ che collega un nodo a se stesso è detto \textbf{cappio} (\emph{self-loop}). In un grafo orientato semplice (privo di cappi e archi multipli paralleli), il numero massimo di archi è $m \le n(n - 1)$.
+    \item \textbf{Grafo non orientato:} Gli archi sono coppie non ordinate $\{u, v\}$ di nodi distinti, percorribili simmetricamente in entrambe le direzioni ($\{u, v\} = \{v, u\}$). Salvo diversa indicazione, si considerano \emph{grafi semplici}, privi di cappi e di archi multipli tra la stessa coppia di vertici. Il numero massimo di archi di un grafo non orientato semplice è pari al numero di sottoinsiemi di cardinalità $2$ di $V$:
+    \[
+    m \le \binom{n}{2} = \frac{n(n - 1)}{2}
+    \]
+\end{itemize}
+
+\subsection{Adiacenza e grado}
+\begin{itemize}
+    \item \textbf{Nei grafi non orientati:} Due nodi $u, v \in V$ si dicono \textbf{adiacenti} (o \emph{vicini}) se $\{u, v\} \in E$; l'arco $e = \{u, v\}$ si dice \emph{incidente} su $u$ e su $v$. L'insieme dei vicini di $u$ è il \textbf{vicinato} $N(u) = \{v \in V : \{u, v\} \in E\}$. Il \textbf{grado} di $u$ è la cardinalità del suo vicinato, $d(u) = |N(u)|$. Un nodo con grado $d(u) = 0$ si dice \textbf{isolato}. Poiché ogni arco contribuisce per $1$ al grado di entrambi i suoi estremi, vale il \textbf{lemma della stretta di mano} (\emph{Handshaking Lemma}):
+    \[
+    \sum_{u \in V} d(u) = 2m
+    \]
+    come corollario, in ogni grafo non orientato il numero di nodi aventi grado dispari è sempre pari.
+
+    \item \textbf{Nei grafi orientati:} Se $(u, v) \in E$, si dice che $v$ è adiacente a $u$ (o che l'arco esce da $u$ ed entra in $v$). Si definiscono il vicinato uscente $N^+(u) = \{v \in V : (u, v) \in E\}$ e il vicinato entrante $N^-(u) = \{w \in V : (w, u) \in E\}$. Di conseguenza si distinguono il \textbf{grado uscente} $d^+(u) = |N^+(u)|$ e il \textbf{grado entrante} $d^-(u) = |N^-(u)|$. La somma di tutti i gradi uscenti uguaglia la somma di tutti i gradi entranti ed è pari al numero totale di archi:
+    \[
+    \sum_{u \in V} d^+(u) = \sum_{u \in V} d^-(u) = m
+    \]
+\end{itemize}
+
+\subsection{Grafi pesati}
+Un \textbf{grafo pesato} è una terna $G = (V, E, W)$, dove $W : E \to \mathbb{R}$ è una funzione peso che associa a ciascun arco $e \in E$ un valore numerico reale $W(e)$ (che può modellare distanze geografiche, tempi di percorrenza, costi economici o capacità). La presenza di pesi è ortogonale all'orientamento: esistono sia grafi pesati orientati che non orientati. È fondamentale distinguere un arco esistente avente peso nullo ($W(e) = 0$) dall'assenza dell'arco stesso ($e \notin E$).
+
+\subsection{Cammini e cicli}
+\begin{itemize}
+    \item \textbf{Cammino:} Un cammino di lunghezza $k \ge 0$ da un nodo sorgente $s = v_0$ a un nodo destinazione $t = v_k$ è una sequenza finita di nodi $P = (v_0, v_1, \dots, v_k)$ tale che per ogni $i \in \{0, \dots, k - 1\}$ esista l'arco $(v_i, v_{i+1}) \in E$ (nel caso orientato) oppure $\{v_i, v_{i+1}\} \in E$ (nel caso non orientato). La \textbf{lunghezza} di $P$ è il numero $k$ di archi attraversati; in un grafo pesato, il \textbf{peso} (o costo) del cammino è definito come $W(P) = \sum_{i=0}^{k-1} W(v_i, v_{i+1})$.
+    \item \textbf{Tassonomia dei cammini:}
+    \begin{itemize}
+        \item \emph{Passeggiata (Walk):} Sequenza generica di nodi consecutivamente adiacenti, in cui possono ripetersi sia nodi che archi.
+        \item \emph{Percorso (Trail):} Cammino in cui tutti gli archi attraversati sono distinti, ma i nodi possono ripetersi.
+        \item \emph{Cammino semplice (Path):} Cammino in cui tutti i nodi $v_0, v_1, \dots, v_k$ sono a due a due distinti (e di conseguenza anche tutti gli archi sono distinti). Un cammino semplice in un grafo di $n$ nodi ha lunghezza al più $n - 1$.
+    \end{itemize}
+    \item \textbf{Ciclo:} Un ciclo è un cammino chiuso ($v_0 = v_k$) di lunghezza $k \ge 1$ in cui gli archi sono tutti distinti e i nodi intermedi $v_0, v_1, \dots, v_{k-1}$ sono a due a due distinti. In un grafo semplice non orientato, un ciclo richiede almeno $k \ge 3$ archi (poiché ripetere l'unico arco $\{u, v\}$ avanti e indietro non costituisce un ciclo); in un grafo orientato semplice, due nodi possono formare un ciclo di lunghezza $k = 2$ tramite $(u, v)$ e $(v, u)$. Un grafo privo di cicli si dice \textbf{aciclico}.
+\end{itemize}
+
+\subsection{Raggiungibilità e connettività}
+Un nodo $t \in V$ si dice \textbf{raggiungibile} da un nodo $s \in V$ se esiste almeno un cammino da $s$ a $t$. Si dimostra che se esiste un cammino qualsiasi (anche non semplice) da $s$ a $t$, allora rimuovendo eventuali cicli intermedi si ottiene sempre un \textbf{cammino semplice} da $s$ a $t$ di lunghezza $\le n - 1$.
+
+\begin{itemize}
+    \item \textbf{Connettività nei grafi non orientati:} Un grafo non orientato $G = (V, E)$ si dice \textbf{connesso} se per ogni coppia di nodi $u, v \in V$ esiste un cammino tra $u$ e $v$. La relazione di raggiungibilità è una relazione di equivalenza (riflessiva, simmetrica e transitiva) che partiziona $V$ in classi di equivalenza dette \textbf{componenti connesse}: ciascuna componente connessa è un sottografo indotto connesso massimale.
+    \item \textbf{Connettività nei grafi orientati:} Poiché la raggiungibilità non è necessariamente simmetrica, si distinguono due nozioni:
+    \begin{itemize}
+        \item $G$ è \textbf{fortemente connesso} se per ogni coppia ordinata $(u, v) \in V \times V$ esiste sia un cammino orientato da $u$ a $v$ sia un cammino orientato da $v$ a $u$. La mutua raggiungibilità partiziona $V$ in \textbf{componenti fortemente connesse (SCC)}.
+        \item $G$ è \textbf{debolmente connesso} se il grafo non orientato sottostante (ottenuto rimuovendo l'orientamento di tutti gli archi) risulta connesso.
+    \end{itemize}
+\end{itemize}
+
+\section{Alberi, foreste e alberi ricoprenti}
+
+\subsection{Definizioni e unicità del cammino semplice}
+In teoria dei grafi, un \textbf{albero} (non radicato) è un grafo non orientato, non vuoto, \textbf{connesso e aciclico}. Una \textbf{foresta} è un grafo non orientato aciclico; di conseguenza, ogni componente connessa di una foresta è un albero.
+
+\textbf{Teorema di unicità del cammino:} Un grafo non orientato $T = (V, E)$ è un albero se e solo se per ogni coppia di nodi distinti $u, v \in V$ esiste \textbf{esattamente un} cammino semplice che collega $u$ e $v$.
+\begin{itemize}
+    \item[($\Rightarrow$)] Poiché $T$ è connesso, esiste almeno un cammino semplice tra $u$ e $v$. Supponiamo per assurdo che esistano due cammini semplici distinti $P_1$ e $P_2$ da $u$ a $v$. Partendo da $u$, sia $x$ l'ultimo nodo comune prima che $P_1$ e $P_2$ si separino, e sia $y$ il primo nodo successivo in cui i due cammini tornano a incontrarsi. L'unione dei due tratti distinti tra $x$ e $y$ lungo $P_1$ e $P_2$ forma un ciclo semplice in $T$, contraddicendo l'aciclicità dell'albero.
+    \item[($\Leftarrow$)] L'esistenza di un cammino tra ogni coppia garantisce la connessione; inoltre $T$ non può contenere cicli, poiché due nodi distinti lungo un ciclo sarebbero collegati da due cammini semplici distinti (i due archi del ciclo).
+\end{itemize}
+
+\subsection{Numero di archi e modifica dei collegamenti}
+\textbf{Teorema sul numero di archi:} Ogni albero $T = (V, E)$ con $n = |V| \ge 1$ nodi possiede esattamente $m = n - 1$ archi.
+\begin{itemize}
+    \item \emph{Lemma preliminare:} Ogni albero con $n \ge 2$ nodi possiede almeno due foglie (nodi di grado $1$). Infatti, considerando un cammino semplice di lunghezza massima $(v_0, v_1, \dots, v_k)$ in $T$, gli estremi $v_0$ e $v_k$ devono avere grado $1$: se $v_0$ avesse un altro vicino oltre a $v_1$, tale vicino o apparterrebbe già al cammino (formando un ciclo) oppure estenderebbe il cammino oltre la lunghezza massima.
+    \item \emph{Dimostrazione per induzione su $n$:} Per $n = 1$, l'albero ha un solo nodo e $0 = 1 - 1$ archi. Supponiamo l'enunciato vero per tutti gli alberi con $n - 1$ nodi ($n \ge 2$). Sia $T$ un albero con $n$ nodi e sia $v$ una sua foglia ($d(v) = 1$). Rimuovendo $v$ e l'unico arco ad esso incidente si ottiene un grafo $T'$ con $n - 1$ nodi che resta connesso (nessun cammino tra altri nodi passava per una foglia) e aciclico (rimuovere nodi e archi non crea cicli). Quindi $T'$ è un albero e per ipotesi induttiva ha $(n - 1) - 1 = n - 2$ archi. Reinserendo $v$ e il suo arco, $T$ ha esattamente $(n - 2) + 1 = n - 1$ archi.
+\end{itemize}
+Per estensione, una foresta con $n$ nodi e $c$ componenti connesse ha esattamente $m = n - c$ archi.
+
+\textbf{Effetto della modifica dei collegamenti in un albero $T$:}
+\begin{itemize}
+    \item \textbf{Rimozione di un arco (ponte):} Rimuovendo un qualsiasi arco $e = \{u, v\} \in E$, l'unico cammino semplice tra $u$ e $v$ viene interrotto; $T$ si spezza in esattamente \textbf{2 componenti connesse} (ciascuna delle quali è un albero).
+    \item \textbf{Aggiunta di un arco:} Aggiungendo un nuovo arco $e = \{u, v\} \notin E$ tra due nodi non adiacenti di $T$, tale arco chiude un ciclo insieme all'unico cammino semplice preesistente tra $u$ e $v$, creando esattamente \textbf{1 ciclo} semplice nel grafo risultante.
+\end{itemize}
+
+\subsection{Sottografi e alberi ricoprenti}
+Dato un grafo $G = (V, E)$, un \textbf{sottografo} di $G$ è un grafo $H = (V', E')$ tale che $V' \subseteq V$, $E' \subseteq E$ e gli estremi di ogni arco in $E'$ appartengono a $V'$.
+
+Un \textbf{albero ricoprente} (\emph{spanning tree}) di un grafo non orientato $G = (V, E)$ è un sottografo $T = (V, E_T)$ che include tutti gli $n$ nodi di $G$ (sottografo ricoprente) ed è un albero (pertanto $|E_T| = n - 1$).
+\begin{itemize}
+    \item \textbf{Condizione di esistenza:} Un grafo non orientato non vuoto $G$ ammette almeno un albero ricoprente \textbf{se e solo se $G$ è connesso}. Se $G$ è sconnesso con $c > 1$ componenti connesse, si definisce analogamente una \emph{foresta ricoprente} composta da $c$ alberi ricoprenti (uno per componente) avente $n - c$ archi.
+    \item \textbf{Costruzione algoritmica:} Qualsiasi algoritmo di attraversamento sistematico del grafo — come la visita in ampiezza (\textbf{BFS}) o la visita in profondità (\textbf{DFS}) avviate da una sorgente $s$ in un grafo connesso — costruisce un albero ricoprente selezionando i soli $n - 1$ archi lungo i quali ciascun nodo viene scoperto per la prima volta.
+\end{itemize}
+
+\section{Rappresentazione dei grafi in memoria}
+
+\subsection{Matrici e liste di adiacenza}
+Per elaborare algoritmicamente un grafo $G = (V, E)$ con $V = \{0, \dots, n - 1\}$, esistono due strutture dati standard per memorizzarlo in memoria centrale:
+
+\begin{enumerate}
+    \item \textbf{Matrice di adiacenza:} È una matrice quadrata $A$ di dimensione $n \times n$ (in C++ \texttt{std::vector<std::vector<int>> A(n, std:: vector<int>(n, 0)), bool orientato = false} dove il bool è false di default ) le cui celle sono definite da:
+    \[
+    A[u][v] = \begin{cases} 1 & \text{se } (u, v) \in E \\ 0 & \text{se } (u, v) \notin E \end{cases}
+    \]
+    Nei grafi non orientati, l'esistenza di $\{u, v\}$ implica $A[u][v] = A[v][u] = 1$: la matrice è pertanto \textbf{simmetrica} rispetto alla diagonale principale (che contiene tutti $0$ in assenza di cappi). 
+    Se orientata si scrive true nel comando e la matrice \textbf{non è più simmetrica}. 
+    Ha bisogno di essere inizializzata inserendo tutti 0 in ogni casella. Se il grafo è pesato al posto degli 1 nella matrice si assegna il peso.
+    L'implementazione in c++ è del tipo:
+    \begin{lstlisting}
+       void aggiungiArcoMatrice(Matrice& A, int u, int v,
+                        bool orientato = false) {
+            A[u][v] = 1;
+            if (!orientato)
+                A[v][u] = 1;
+        }
+    \end{lstlisting}
+
+    \item \textbf{Liste di adiacenza:} È un array di $n$ liste o vettori dinamici (in C++ \texttt{std::vector<std:: vector<int>> G(n)}), in cui per ogni nodo $u \in V$, la lista \texttt{G[u]} memorizza esplicitamente i soli nodi adiacenti appartenenti a $N^+(u)$ (nei grafi orientati) oppure a $N(u)$ (nei grafi non orientati).
+    \begin{itemize}
+        \item In un grafo orientato, la somma delle lunghezze di tutte le liste è $\sum_{u \in V} d^+(u) = m$.
+        \item In un grafo non orientato, ogni arco $\{u, v\}$ viene memorizzato due volte (sia in \texttt{G[u]} che in \texttt{G[v]}), per cui la somma delle lunghezze di tutte le liste è $\sum_{u \in V} d(u) = 2m$.
+    \end{itemize}
+    Un'implementazione può essere:
+    \begin{lstlisting}
+        using Grafo = vector<vector<int>>;
+        void aggiungiArco(Grafo& G, int u, int v,
+                        bool orientato = false) {
+            G[u].push_back(v);
+            if (!orientato)
+                G[v].push_back(u);
+        }
+    \end{lstlisting}
+\end{enumerate}
+
+\textbf{Confronto asintotico (grafo orientato con $n$ nodi e $m$ archi):}
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Operazione} & \textbf{Matrice di adiacenza} & \textbf{Liste di adiacenza (non ordinate)} \\
+\midrule
+Spazio in memoria & $\Theta(n^2)$ & $\Theta(n + m)$ \\
+Verifica esistenza arco $(u,v)$ & $\Theta(1)$ & $O(d^+(u) + 1)$ \\
+Scansione di tutti i vicini di $u$ & $\Theta(n)$ & $\Theta(d^+(u) + 1)$ \\
+Inserimento arco $(u,v)$ (senza ricerca) & $\Theta(1)$ & $\Theta(1)$ ammortizzato \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rappresentazione dei pesi}
+Per rappresentare un grafo pesato $G = (V, E, W)$ occorre estendere entrambe le strutture mantenendo la distinzione tra arco assente e arco esistente di peso zero:
+\begin{itemize}
+    \item \textbf{Con matrice di adiacenza:} Si può utilizzare una singola matrice \texttt{W[n][n]} di tipo \texttt{double} o \texttt{int} inizializzando tutte le celle relative ad archi inesistenti a un valore sentinella speciale (tipicamente $+\infty$, es. \texttt{std::numeric\_limits<double>::infinity()} 
+        oppure un valore convenzionale \texttt{INF} esterno al dominio dei pesi) e ponendo a $0$ la diagonale. In alternativa, si affiancano una matrice booleana di adiacenza e una matrice numerica dei pesi.
+        In pratica si crea una matrice di zeri e quando si crea un arco si sostituisce all'usuale 1 il peso.
+    \item \textbf{Con liste di adiacenza:} Ciascun elemento inserito nella lista \texttt{G[u]} diventa una coppia contenente l'identificativo del nodo vicino $v$ e il relativo peso $W(u, v)$, 
+        dichiarata in C++ come:
+\begin{lstlisting}
+using GrafoPesato = vector<vector<pair<int, double>>>;
+void aggiungiArcoPesato(GrafoPesato& G, int u, int v,
+                       double peso, bool orientato = false) {
+    G[u].push_back({v, peso});
+    if (!orientato)
+        G[v].push_back({u, peso});
+}
+
+\end{lstlisting}
+    Questa estensione mantiene inalterate le complessità asintotiche di spazio $\Theta(n + m)$ e di tempo delle liste di adiacenza.
+\end{itemize}
+
+\subsection{Grafi sparsi e grafi densi}
+La scelta della rappresentazione ottimale dipende criticamente dal rapporto asintotico tra il numero di archi $m$ e il numero di nodi $n$:
+\begin{itemize}
+    \item \textbf{Grafi sparsi:} Un grafo si dice \textbf{sparso} quando il numero di archi è molto inferiore al massimo teorico $\Theta(n^2)$, tipicamente $m = O(n)$ o $m = O(n \log n)$ (ne sono esempi gli alberi, i grafi planari, le reti stradali e il web graph). Per i grafi sparsi le \textbf{liste di adiacenza} sono nettamente superiori: occupano spazio lineare $\Theta(n + m)$ anziché quadratico $\Theta(n^2)$, e permettono agli algoritmi di visita (BFS, DFS, Dijkstra) di esaminare l'intero grafo in tempo $\Theta(n + m)$ evitando di scansionare righe quasi interamente nulle.
+    \item \textbf{Grafi densi:} Un grafo si dice \textbf{denso} quando il numero di archi è prossimo al massimo possibile, ossia $m = \Theta(n^2)$. In questo regime lo spazio $\Theta(n + m)$ delle liste coincide asintoticamente con $\Theta(n^2)$ (anzi, la matrice di adiacenza risulta spesso più compatta in termini di byte effettivi grazie all'assenza di puntatori e capacità extra dei vettori dinamici) e offre il vantaggio di verificare l'esistenza di un qualsiasi arco $(u, v)$ in tempo costante $\Theta(1)$.
+\end{itemize}
+
+\newpage 
+
+\section{Aritmetica Floating Point e Cancellazione Numerica}
+
+\subsection{Rappresentazione in Virgola Mobile e Inversa Esatta}
+In ambito numerico, i numeri reali vengono rappresentati al calcolatore mediante l'aritmetica \emph{floating point} (virgola mobile), tipicamente nei formati \textbf{float64} (doppia precisione, \texttt{double}) oppure \textbf{float32} (singola precisione, \texttt{single}).
+
+Poich\'e i numeri in virgola mobile utilizzano una rappresentazione binaria finita (in base $2$), \`e lecito chiedersi se, dato un numero floating point $x$, anche il suo reciproco $1/x$ sia esattamente rappresentabile e calcolato senza errori dal processore. In base $2$, un numero razionale ammette una rappresentazione finita solo se il suo denominatore (ridotto ai minimi termini) \`e una potenza di $2$. Di conseguenza, per la maggior parte degli interi $j \in \{1, 2, \dots, 100\}$, l'inversa $1/j$ produce un numero periodico in binario che subisce un arrotondamento, facendo s\`i che il prodotto $(1/x) \cdot x$ differisca leggermente da $1.0$:
+
+\begin{lstlisting}
+import numpy as np
+
+x = np.float64(5.0)
+y = 1 / x
+print(x * y == 1.0) # True, perche' 1/5 = 0.2 e' esattamente rappresentabile? (in binario e' periodico, ma puo' arrotondare a 1.0)
+
+for j in range(1, 101):
+    x = np.float64(j)
+    y = 1 / x
+    if x * y != 1.0:
+        print("%f non ha inversa esatta in floating point" % x)
+        print(x * y - 1.0)
+\end{lstlisting}
+
+\subsection{Calcolo dell'Esponenziale tramite Serie di Taylor}
+Un esempio classico dei limiti dell'aritmetica finita riguarda il calcolo della funzione esponenziale $e^x$ 
+utilizzando esclusivamente le operazioni aritmetiche elementari. 
+L'approccio naturale consiste nell'approssimare $e^x$ troncando il suo sviluppo in serie di Taylor all'ordine $k$:
+\[
+e^x \approx 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \dots + \frac{x^k}{k!} = \sum_{j=0}^{k-1} \frac{x^j}{j!}
+\]
+
+Per evitare di calcolare separatamente potenze e fattoriali (che causerebbero rapidamente overflow), ciascun termine $w_j = \frac{x^j}{j!}$ viene aggiornato iterativamente a partire dal precedente tramite la relazione $w_{j+1} = w_j \cdot \frac{x}{j+1}$:
+
+\begin{lstlisting}
+def myexp(x, k):
+    y = 0
+    w = 1
+    for j in range(k):
+        y = y + w
+        w = w * x / (j + 1)
+    return y
+\end{lstlisting}
+
+Valutando l'errore relativo $\frac{|\text{myexp}(x, k) - e^x|}{|e^x|}$ per argomenti positivi, ad esempio $x = 10$ con $k = 50$ termini, si ottiene un'ottima accuratezza (vicina alla precisione di macchina), poich\'e tutti gli addendi della serie hanno lo stesso segno positivo:
+
+\begin{lstlisting}
+( myexp(10, 50) - np.exp(10) ) / np.exp(10)
+\end{lstlisting}
+
+\subsection{Il Fenomeno della Cancellazione Numerica}
+Quando si applica la stessa funzione \texttt{myexp} a un argomento negativo, ad esempio $x = -15$ anche con un numero elevato di termini ($k = 200$), l'errore relativo esplode completamente:
+
+\begin{lstlisting}
+( myexp(-15, 200) - np.exp(-15) ) / np.exp(-15)
+\end{lstlisting}
+
+Ci\`o accade a causa della \textbf{cancellazione numerica} (o cancellazione catastrofica). Quando si sommano due o pi\`u quantit\`a affette da errori di arrotondamento e di segno discorde tali che il risultato finale sia molto pi\`u piccolo in modulo rispetto agli addendi stessi ($r \ll |x| + |y|$), le cifre significative pi\`u rilevanti si elidono a vicenda, lasciando nel risultato finale prevalentemente il rumore dovuto agli arrotondamenti precedenti.
+
+Possiamo isolare questo comportamento costruendo un'operazione del tipo $r = x + y + z$, dove $x = 1.0$, $z = -1.0$ e $y \approx 10^{-10}$:
+
+\begin{lstlisting}
+x = 1.0
+y = 1e-10 * np.random.randn()
+z = -1.0
+
+r = x + y + z
+np.abs(r - y) / np.abs(y) # Errore relativo molto elevato
+\end{lstlisting}
+
+Nell'esecuzione da sinistra a destra, la somma intermedia $x + y = 1.0 + y$ perde le cifre meno significative di $y$ per allineare gli esponenti (assorbimento); quando poi si sottrae $z = -1.0$, il risultato $r$ conserva un errore relativo molto grande rispetto al valore esatto $y$.
+
+\subsection{Riformulazione Stabile dell'Algoritmo}
+Nel calcolo di $e^x$ con $x < 0$, la serie di Taylor somma termini di segno alterno che raggiungono valori intermedi molto grandi (ad esempio per $x = -15$, il termine massimo $\frac{15^{15}}{15!}$ \`e dell'ordine di $3.3 \times 10^5$) per poi doversi cancellare fino a produrre un risultato minuscolo ($e^{-15} \approx 3.06 \times 10^{-7}$).
+
+Per eliminare alla radice la somma di termini discordi, si sfrutta l'identit\`a algebrica:
+\[
+e^x = \frac{1}{e^{-x}} \quad \text{per } x < 0
+\]
+In questo modo, per $x \le 0$, si valuta la serie di Taylor sull'argomento positivo $-x$ (sommando esclusivamente termini positivi, senza alcuna cancellazione) e si calcola infine il reciproco del risultato:
+
+\begin{lstlisting}
+def myexp2(x, k):
+    if x > 0:
+        return myexp(x, k)
+    else:
+        return 1.0 / myexp(-x, k)
+
+( myexp2(-15, 200) - np.exp(-15) ) / np.exp(-15) # Errore relativo trascurabile
+\end{lstlisting}
+
+\section{Stabilità dei Sistemi Lineari e Condizionamento}
+
+\subsection{Impostazione del Problema Perturbato}
+Dato un sistema lineare $Ax = b$, con $A \in \mathbb{R}^{n \times n}$ invertibile e $b \in \mathbb{R}^n$, nella pratica numerica i dati di ingresso sono affetti da errori dovuti a misurazioni sperimentali, approssimazioni del modello o arrotondamenti in virgola mobile. Il sistema effettivamente risolto \`e quindi un sistema perturbato:
+\[
+(A + \delta A)(x + \delta x) = b + \delta b
+\]
+dove $\delta A$ e $\delta b$ rappresentano le perturbazioni sui dati, mentre $\delta x$ \`e l'errore indotto sulla soluzione. L'obiettivo dell'analisi di stabilit\`a \`e stabilire se a perturbazioni piccole ($\delta A, \delta b$ piccoli) corrispondano variazioni piccole sulla soluzione ($\delta x$ piccolo).
+
+\subsection{Norme Vettoriali su \texorpdfstring{$\mathbb{R}^n$}{Lg}}
+Per misurare l'ampiezza degli errori si introduce una norma vettoriale $\|\cdot\| : \mathbb{R}^n \to \mathbb{R}_{\ge 0}$, che induce la distanza $d(x, y) = \|x - y\|$. Le principali norme sono casi particolari della norma-$p$, definita per $p \ge 1$ come:
+\[
+\|x\|_p = \left( \sum_{i=1}^n |x_i|^p \right)^{\frac{1}{p}}
+\]
+I tre casi fondamentali sono:
+\begin{itemize}
+    \item \textbf{Norma 1 (Manhattan)}: $\|x\|_1 = \sum_{i=1}^n |x_i|$
+    \item \textbf{Norma 2 (Euclidea)}: $\|x\|_2 = \sqrt{|x_1|^2 + |x_2|^2 + \dots + |x_n|^2}$
+    \item \textbf{Norma infinito (del massimo)}: $\|x\|_\infty = \max_{i=1,\dots,n} |x_i|$
+\end{itemize}
+Su $\mathbb{R}^n$ tutte le norme sono topologicamente equivalenti: date due norme $\|\cdot\|$ e $\|\cdot\|'$, esistono due costanti $\alpha, \beta > 0$ tali che $\alpha \|x\|' \le \|x\| \le \beta \|x\|'$ per ogni $x \in \mathbb{R}^n$.
+
+\subsection{Norme Matriciali Indotte}
+Fissata una norma vettoriale $\|\cdot\|$ su $\mathbb{R}^n$, si definisce la \textbf{norma matriciale indotta} (o naturale) come il massimo fattore di amplificazione della matrice $A$:
+\[
+\|A\| = \max_{x \neq 0} \frac{\|Ax\|}{\|x\|} = \max_{\|x\| = 1} \|Ax\|
+\]
+Le norme indotte soddisfano le propriet\`a fondamentali delle norme (omogeneit\`a $\|\alpha A\| = |\alpha| \|A\|$, disuguaglianza triangolare), la normalizzazione sulla matrice identit\`a $\|I\| = 1$ e la propriet\`a di sub-moltiplicativit\`a:
+\[
+\|AB\| \le \|A\| \cdot \|B\|, \qquad \|Ax\| \le \|A\| \cdot \|x\|
+\]
+
+Mentre le norme $1$ e $\infty$ hanno formule esplicite poco costose da calcolare in $\mathcal{O}(n^2)$ operazioni, la norma $2$ richiede il calcolo degli autovalori ($\mathcal{O}(n^3)$):
+\begin{itemize}
+    \item \textbf{Norma 1 (massima somma per colonna)}: $\|A\|_1 = \max_{j=1,\dots,n} \sum_{i=1}^n |a_{ij}|$
+    \item \textbf{Norma infinito (massima somma per riga)}: $\|A\|_\infty = \max_{i=1,\dots,n} \sum_{j=1}^n |a_{ij}|$
+    \item \textbf{Norma 2 (norma spettrale)}: $\|A\|_2 = \sqrt{\rho(A^T A)}$, dove $\rho(A^T A) = \max_{i=1,\dots,n} \lambda_i(A^T A)$ \`e il raggio spettrale della matrice simmetrica e semidefinita positiva $A^T A$.
+\end{itemize}
+
+\textbf{Derivazione della norma 2}: Poich\'e $A^T A$ \`e simmetrica, esiste una matrice ortogonale $Q$ ($Q^T Q = I$) che la diagonalizza: $Q^T A^T A Q = D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ con $0 \le \lambda_1 \le \dots \le \lambda_n$. Posto $y = Q^T x$, per l'ortogonalit\`a di $Q$ si ha $\|y\|_2 = \|x\|_2 = 1$, ovvero $\sum_{i=1}^n y_i^2 = 1$. Pertanto:
+\[
+\|Ax\|_2^2 = \langle Ax, Ax \rangle = x^T A^T A x = y^T D y = \sum_{i=1}^n \lambda_i y_i^2 \in [\lambda_1, \lambda_n]
+\]
+Essendo una combinazione convessa degli autovalori, il massimo si raggiunge per $y = e_n$ e vale $\lambda_n = \rho(A^T A)$, da cui $\|A\|_2 = \sqrt{\rho(A^T A)}$.
+
+\subsection{Perturbazione del Termine Noto e Numero di Condizionamento}
+Analizziamo dapprima il caso in cui la matrice $A$ sia esatta ($\delta A = 0$) e venga perturbato solo il vettore $b$:
+\[
+A(x + \delta x) = b + \delta b \implies Ax + A\delta x = b + \delta b
+\]
+Poich\'e $Ax = b$, si ottiene $A\delta x = \delta b$, ovvero $\delta x = A^{-1} \delta b$. Passando alle norme:
+\[
+\|\delta x\| = \|A^{-1} \delta b\| \le \|A^{-1}\| \cdot \|\delta b\|
+\]
+dove $\|A^{-1}\|$ funge da coefficiente di amplificazione per l'errore assoluto. Per stimare l'errore relativo, osserviamo che da $Ax = b$ segue $\|b\| \le \|A\| \cdot \|x\|$, ossia $\frac{1}{\|x\|} \le \frac{\|A\|}{\|b\|}$. Moltiplicando le due disuguaglianze si ricava:
+\[
+\frac{\|\delta x\|}{\|x\|} \le \|A\| \cdot \|A^{-1}\| \frac{\|\delta b\|}{\|b\|} = \kappa(A) \frac{\|\delta b\|}{\|b\|}
+\]
+La quantit\`a $\kappa(A) = \|A\| \cdot \|A^{-1}\|$ \`e detta \textbf{numero di condizionamento} della matrice $A$. Per ogni norma matriciale indotta vale sempre:
+\[
+1 = \|I\| = \|A \cdot A^{-1}\| \le \|A\| \cdot \|A^{-1}\| = \kappa(A) \implies \kappa(A) \ge 1
+\]
+Se $\kappa(A)$ \`e vicino a $1$, la matrice \`e \emph{ben condizionata}; se $\kappa(A) \gg 1$, la matrice \`e \emph{mal condizionata} 
+e piccoli errori relativi sui dati possono causare grandi errori relativi sulla soluzione.
+
+\textbf{Alcunim costrutti e funzioni notevoli:}
+\begin{itemize}
+    \item \texttt{np.array(..., dtype=...)}: converte una lista Python (o lista di liste) in un array multidimensionale (\texttt{ndarray}) memorizzato in un blocco contiguo di memoria, indispensabile per eseguire operazioni vettoriali veloci in C. Il parametro \texttt{dtype} specifica la rappresentazione binaria dei numeri.
+    \item \texttt{np.linalg.norm(x, ord)}: calcola la norma dell'array \texttt{x}. Il secondo argomento \texttt{ord} seleziona il tipo di norma: \texttt{np.inf} indica la norma infinito ($\max_i |x_i|$), mentre \texttt{2} indica la norma euclidea per i vettori o la norma spettrale per le matrici.
+    \item \texttt{A.T} e operatore \texttt{@}: l'attributo \texttt{.T} restituisce la matrice trasposta $A^T$; l'operatore \texttt{@} esegue il prodotto riga per colonna tra matrici o vettori (a differenza dell'operatore \texttt{*}, che in NumPy esegue il prodotto componente per componente).
+    \item \texttt{np.linalg.eig(B)}: calcola la decomposizione spettrale della matrice quadrata \texttt{B}, restituendo un oggetto da cui estraiamo il vettore degli autovalori tramite l'attributo \texttt{.eigenvalues}.
+    \item \texttt{np.sqrt(...)} e \texttt{np.max(...)}: funzioni vettoriali (\emph{ufunc}) che calcolano rispettivamente la radice quadrata elemento per elemento e il valore massimo di un array.
+\end{itemize}
+
+\begin{lstlisting}
+# Esempio di sistema mal condizionato al tendere di z -> 0
+z = 1e-10
+A = np.array([
+    [1.0, 1.0],
+    [1.0, 1.0 + z]
+])
+
+x_esatta = np.array([1.0, 1.0])
+b = A @ x_esatta
+
+# Perturbazione casuale normalizzata di norma 10^-6
+db = np.random.randn(2)
+db = (db / np.linalg.norm(db)) * 1e-6
+
+# Risoluzione del sistema perturbato
+y = np.linalg.solve(A, b + db)
+
+# Verifica della stima teorica di perturbazione
+kappa = np.linalg.cond(A) # Circa 4 * 10^10
+errore_relativo = np.linalg.norm(y - x_esatta) / np.linalg.norm(x_esatta)
+limite_teorico = kappa * (np.linalg.norm(db) / np.linalg.norm(b))
+print(f"Errore relativo: {errore_relativo:.2e} <= {limite_teorico:.2e}")
+\end{lstlisting}
+
+\textbf{Spiegazione dei costrutti e delle funzioni utilizzati:}
+\begin{itemize}
+    \item Notazione scientifica \texttt{1e-10} e \texttt{1e-6}: indica le potenze di dieci $10^{-10}$ e $10^{-6}$ in formato \texttt{float64}.
+    \item \texttt{np.random.randn(2)}: genera un array di 2 numeri casuali campionati da una distribuzione normale standard $\mathcal{N}(0, 1)$, usato qui per creare una direzione di perturbazione arbitraria.
+    \item \texttt{np.linalg.solve(A, b + db)}: risolve il sistema lineare quadrato $Ay = b + \delta b$ utilizzando la fattorizzazione $LU$ con pivoting parziale. È preferibile rispetto al calcolo esplicito dell'inversa \texttt{np.linalg.inv(A) @ (b + db)} perché è computazionalmente più veloce e numericamente più stabile.
+    \item \texttt{np.linalg.cond(A)}: calcola il numero di condizionamento $\kappa_2(A)$ della matrice \texttt{A} tramite i valori singolari ($\sigma_{\max} / \sigma_{\min}$).
+    \item \emph{f-string} (\texttt{f"\dots$ errore_relativo :.2e $\dots"}): costrutto di formattazione delle stringhe di Python che inserisce il valore delle espressioni tra parentesi graffe formattandolo in notazione scientifica con 2 cifre decimali (\texttt{:.2e}).
+\end{itemize}
+
+\subsection{Perturbazione della Matrice A e Caso Generale}
+Consideriamo ora il caso in cui $\delta b = 0$ e venga perturbata solo la matrice $A$:
+\[
+(A + \delta A)(x + \delta x) = b \implies Ax + \delta A x + A\delta x + \delta A \delta x = b
+\]
+Trascurando il termine del secondo ordine $\delta A \delta x$ (\emph{higher order terms}), si ottiene $A\delta x \approx -\delta A x$, da cui $\delta x \approx -A^{-1} \delta A x$. Passando alle norme e dividendo per $\|x\|$:
+\[
+\|\delta x\| \le \|A^{-1}\| \cdot \|\delta A\| \cdot \|x\| \implies \frac{\|\delta x\|}{\|x\|} \le \|A\| \cdot \|A^{-1}\| \frac{\|\delta A\|}{\|A\|} = \kappa(A) \frac{\|\delta A\|}{\|A\|}
+\]
+Sommando i contributi di entrambe le perturbazioni (nel caso generale in cui $\delta A \neq 0$ e $\delta b \neq 0$, al primo ordine), l'errore relativo sulla soluzione \`e limitato da:
+\[
+\frac{\|\delta x\|}{\|x\|} \lesssim \kappa(A) \left( \frac{\|\delta b\|}{\|b\|} + \frac{\|\delta A\|}{\|A\|} \right)
+\]
+
+\subsection{Proprietà di \texorpdfstring{$\kappa(A)$}{Lg}: Matrici Ortogonali, Simmetriche e Precondizionamento}
+\begin{itemize}
+    \item \textbf{Matrici ortogonali}: Se $Q$ \`e ortogonale ($Q^T Q = I$), essa conserva la norma euclidea ($\|Qx\|_2 = \|x\|_2$ per ogni $x$), quindi $\|Q\|_2 = 1$ e $\|Q^{-1}\|_2 = \|Q^T\|_2 = 1$. Di conseguenza:
+    \[
+    \kappa_2(Q) = \|Q\|_2 \cdot \|Q^{-1}\|_2 = 1
+    \]
+    Le matrici ortogonali possiedono il miglior condizionamento possibile in norma $2$.
+    \item \textbf{Matrici simmetriche}: Se $A = A^T$, si ha $\rho(A^T A) = \rho(A^2) = \rho(A)^2$, quindi $\|A\|_2 = \max_{i=1,\dots,n} |\lambda_i|$ e $\|A^{-1}\|_2 = \frac{1}{\min_{i=1,\dots,n} |\lambda_i|}$. Il numero di condizionamento in norma $2$ coincide dunque con il rapporto tra il massimo e il minimo autovalore in modulo:
+    \[
+    \kappa_2(A) = \frac{\max_{i=1,\dots,n} |\lambda_i|}{\min_{i=1,\dots,n} |\lambda_i|}
+    \]
+    \item \textbf{Prodotto e precondizionamento}: Per il prodotto di due matrici invertibili vale $\kappa(AB) \le \kappa(A)\kappa(B)$. Se si trasforma un sistema lineare $Ax = b$ in un sistema equivalente $CAx = Cb$ moltiplicando a sinistra per una matrice invertibile $C$ (precondizionamento), il numero di condizionamento pu\`o peggiorare o migliorare; la trasformazione \`e numericamente ``sicura'' (non degrada $\kappa_2$) quando $C = Q$ \`e una matrice ortogonale, poich\'e $\kappa_2(QA) = \kappa_2(A)$.
+\end{itemize}
+
+\section{Interpolazione Polinomiale: Teoria e Basi}
+
+L'\textbf{interpolazione} è una tecnica matematica e numerica che consiste nel costruire una funzione semplice $p(x)$ (detta \emph{funzione interpolante}, tipicamente un polinomio o un insieme di polinomi a tratti) che coincida esattamente con una funzione data $f(x)$ in un insieme finito di punti noti $(x_0, y_0), (x_1, y_1), \dots, (x_n, y_n)$.
+
+Gli scopi principali per cui si utilizza l'interpolazione nel calcolo scientifico e nell'ingegneria sono tre:
+\begin{enumerate}
+    \item \textbf{Ricostruzione di dati sperimentali:} Quando si dispone solo di una tabella di misurazioni discrete raccolte in laboratorio o tramite sensori (ad esempio temperatura nel tempo o forza-allungamento di un materiale) e si desidera stimare il valore della grandezza anche nei punti intermedi non misurati.
+    \item \textbf{Sostituzione di funzioni complesse:} Quando una funzione $f(x)$ è nota analiticamente ma è troppo costosa da valutare ripetutamente (come integrali non elementari, funzioni speciali o simulazioni fisiche complesse), la si rimpiazza con un polinomio $p(x)$, che richiede solo somme e moltiplicazioni elementari.
+    \item \textbf{Inversione di relazioni non lineari e base per altri metodi:} Come nel caso della molla non lineare $F(x) = kx + \alpha x^3$, campionando la funzione diretta si può interpolare direttamente la relazione inversa $x(F)$. Inoltre, l'interpolazione polinomiale costituisce il fondamento teorico per derivare le formule di derivazione numerica e di quadratura (integrazione numerica come trapezi e Simpson).
+\end{enumerate}
+
+\subsection{Motivazione fisica e formulazione del problema}
+In molte applicazioni fisiche e ingegneristiche, il legame funzionale diretto è semplice da valutare in una direzione ma difficile da invertire analiticamente. Si consideri ad esempio una molla non lineare la cui forza elastica in funzione dell'allungamento $x$ è descritta da:
+\[
+F(x) = kx + \alpha x^3, \qquad \alpha > 0
+\]
+Mentre il calcolo di $F(x)$ è immediato, ricavare analiticamente la legge inversa $x(F)$ per ogni valore di forza richiesto risulta oneroso. 
+Ci si chiede quindi se sia possibile approssimare una funzione incognita o costosa $f : [a, b] \to \mathbb{R}$ 
+disponendo soltanto di un numero finito di osservazioni puntuali.
+
+Fissato un insieme di $n + 1$ funzioni di base linearmente indipendenti $\mathcal{F} = \{\varphi_0(x), \varphi_1(x), \dots, \varphi_n(x)\}$, cerchiamo un'approssimazione della forma:
+\[
+f(x) \approx \sum_{j=0}^{n} a_j \varphi_j(x) = a_0 \varphi_0(x) + a_1 \varphi_1(x) + \dots + a_n \varphi_n(x)
+\]
+Sebbene esistano basi razionali (come $\varphi_i(x) = \frac{1}{x - x_i}$, impiegate nei software numerici per approssimare funzioni non elementari), 
+il caso fondamentale è l'\textbf{interpolazione polinomiale}, in cui lo spazio approssimante è lo spazio $\mathbb{P}_n$ dei polinomi di grado al più $n$.
+
+\textbf{Definizione (Problema di Interpolazione Polinomiale):} Dati $n + 1$ punti distinti $x_0, x_1, \dots, x_n \in [a, b]$ (detti \textbf{nodi di interpolazione}) e i corrispondenti valori $y_i = f(x_i)$ per $i = 0, \dots, n$, 
+determinare un polinomio $p \in \mathbb{P}_n$ tale che valgano le $n + 1$ condizioni di interpolazione:
+\[
+p(x_i) = f(x_i), \qquad \forall i = 0, 1, \dots, n
+\]
+
+\subsection{Base dei monomi e matrice di Vandermonde}
+Scegliendo la \textbf{base canonica dei monomi} $\varphi_j(x) = x^j$ per $j = 0, \dots, n$, il polinomio interpolante assume la forma $p(x) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n$. Imponendo il passaggio per i nodi $(x_i, f(x_i))$ si ottiene un sistema lineare di $n + 1$ equazioni nelle $n + 1$ incognite $a_0, \dots, a_n$:
+\[
+\begin{cases}
+a_0 + a_1 x_0 + a_2 x_0^2 + \dots + a_n x_0^n = f(x_0) \\
+a_0 + a_1 x_1 + a_2 x_1^2 + \dots + a_n x_1^n = f(x_1) \\
+\qquad \vdots \\
+a_0 + a_1 x_n + a_2 x_n^2 + \dots + a_n x_n^n = f(x_n)
+\end{cases}
+\iff
+\begin{bmatrix}
+1 & x_0 & x_0^2 & \dots & x_0^n \\
+1 & x_1 & x_1^2 & \dots & x_1^n \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & x_n & x_n^2 & \dots & x_n^n
+\end{bmatrix}
+\begin{bmatrix}
+a_0 \\ a_1 \\ \vdots \\ a_n
+\end{bmatrix}
+=
+\begin{bmatrix}
+f(x_0) \\ f(x_1) \\ \vdots \\ f(x_n)
+\end{bmatrix}
+\]
+La matrice $V$ dei coefficienti è detta \textbf{matrice di Vandermonde}.
+
+\textbf{Teorema (Determinante di Vandermonde ed esistenza e unicità):} Il determinante della matrice di Vandermonde associata ai nodi $x_0, \dots, x_n$ è dato da:
+\[
+\det(V) = \prod_{0 \le i < j \le n} (x_j - x_i)
+\]
+Pertanto, se i nodi sono a due a due distinti ($x_i \neq x_j$ per $i \neq j$), allora $\det(V) \neq 0$, la matrice $V$ è invertibile e il polinomio interpolante $p \in \mathbb{P}_n$ \textbf{esiste ed è unico}.
+
+\emph{Dimostrazione per induzione:} Per due nodi ($n = 1$), $\det \begin{bmatrix} 1 & x_0 \\ 1 & x_1 \end{bmatrix} = x_1 - x_0$, che verifica la formula. Supponiamo il risultato vero per $n$ nodi ($x_0, \dots, x_{n-1}$) e consideriamo la matrice $M(\lambda)$ ottenuta sostituendo l'ultimo nodo $x_n$ con una variabile $\lambda$. Sviluppando $\det M(\lambda)$ lungo l'ultima riga, si ottiene un polinomio $q(\lambda)$ di grado $n$ il cui coefficiente direttore (moltiplicatore di $\lambda^n$) è proprio il determinante della sottomatrice di Vandermonde $V_{n-1}$ sui primi $n$ nodi, ovvero $c = \prod_{0 \le i < j \le n-1} (x_j - x_i)$ per ipotesi induttiva. Poiché per $\lambda = x_i$ ($i = 0, \dots, n-1$) la matrice $M(x_i)$ ha due righe identiche, si ha $q(x_i) = 0$. Conoscendo tutte le $n$ radici di $q(\lambda)$ e il suo coefficiente direttore, per fattorizzazione polinomiale si ha:
+\[
+q(\lambda) = c \prod_{i=0}^{n-1} (\lambda - x_i) = \left( \prod_{0 \le i < j \le n-1} (x_j - x_i) \right) \prod_{i=0}^{n-1} (\lambda - x_i)
+\]
+Valutando in $\lambda = x_n$ si ottiene esattamente $\det(V) = \prod_{0 \le i < j \le n} (x_j - x_i)$. \hfill $\square$
+
+Osservazione: $p(x_i)=0 i=0\dots n-1 \Rightarrow p(\lambda)= c \prod_{0}^{n-1}(\lambda-x_i)$.
+Risolvendo ottengo gli $a_i$ coefficienti per $ p_i(x)= x^i $ "base dei monomi".
+
+\subsection{Base di Lagrange}
+Risolvere il sistema di Vandermonde richiede $O(n^3)$ operazioni ed è numericamente instabile perché $V$
+ diventa fortemente mal condizionata al crescere di $n$. Possiamo cambiare base in $\mathbb{P}_n$ scegliendo i 
+ \textbf{polinomi caratteristici di Lagrange}:
+\[
+L_i(x) = \prod_{\substack{j=0 \\ j \neq i}}^{n} \frac{x - x_j}{x_i - x_j}, \qquad i = 0, 1, \dots, n
+\]
+Ciascun $L_i(x)$ è un polinomio di grado $n$ che soddisfa la proprietà di delta di Kronecker sui nodi:
+\[
+L_i(x_k) = \delta_{ik} = \begin{cases} 1 & \text{se } i = k \\ 0 & \text{se } i \neq k \end{cases}
+\]
+In questa base, la matrice di Vandermonde generalizzata $\Phi_{ki} = L_i(x_k)$ coincide con la matrice identità $I$, per cui i coefficienti sono immediatamente $a_i = f(x_i)$ senza risolvere alcun sistema lineare:
+\[
+p(x) = \sum_{i=0}^{n} f(x_i) L_i(x)
+\]
+Per l'unicità del polinomio interpolante, $p(x)$ è identico a quello ottenuto nella base dei monomi. Tuttavia, se si aggiunge un nuovo nodo $x_{n+1}$ per raffinare l'approssimazione, nella base dei monomi tutti i coefficienti cambiano, mentre nella base di Lagrange cambia l'intera famiglia di polinomi di base $L_i(x)$.
+
+\subsection{Base di Newton}
+Una soluzione di compromesso ottimale per l'aggiunta incrementale di nodi è la \textbf{base di Newton}, definita da:
+\[
+\varphi_0(x) = 1, \qquad \varphi_1(x) = (x - x_0), \qquad \dots, \qquad \varphi_n(x) = \prod_{j=0}^{n-1} (x - x_j)
+\]
+Poiché $\varphi_j(x_i) = 0$ ogniqualvolta $i < j$, la matrice di Vandermonde generalizzata $V_N$ associata alla base di Newton è \textbf{triangolare inferiore}:
+\[
+V_N = \begin{bmatrix}
+\phi_0(x_0) & \dots & \phi_n(x_0) \\
+\vdots & \ddots & \vdots \\
+\phi_n(x_o) & \dots & \phi_n(x_n) \\
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 & 0 & 0 & \dots & 0 \\
+1 & (x_1 - x_0) & 0 & \dots & 0 \\
+1 & (x_2 - x_0) & (x_2 - x_0)(x_2 - x_1) & \dots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & (x_n - x_0) & (x_n - x_0)(x_n - x_1) & \dots & \prod_{j=0}^{n-1}(x_n - x_j)
+\end{bmatrix}
+\]
+Un sistema triangolare inferiore $L x = b$ si risolve mediante l'algoritmo di \textbf{sostituzione in avanti} in tempo $O(n^2)$:
+\[
+x_1 = \frac{b_1}{\ell_{11}}, \qquad x_i = \frac{1}{\ell_{ii}} \left( b_i - \sum_{j=1}^{i-1} \ell_{ij} x_j \right) \quad \text{per } i = 2, \dots, n
+\]
+La struttura triangolare garantisce che $x_i$ dipenda unicamente dalle prime $i$ righe e colonne. Di conseguenza, se disponiamo già del polinomio $p_{n-1}(x)$ sui nodi $\{x_0, \dots, x_{n-1}\}$ e aggiungiamo un nuovo nodo $x_n$ (ad esempio in un algoritmo \emph{greedy} che aggiunge nodi dove l'errore è maggiore), i coefficienti precedenti $a_0, \dots, a_{n-1}$ restano \textbf{invariati} e occorre calcolare soltanto l'ultimo coefficiente $a_n$ con costo $O(n)$, aggiornando il polinomio tramite $p_n(x) = p_{n-1}(x) + a_n \varphi_n(x)$.
+
+\section{Analisi dell'Errore, Hermite e Spline}
+
+\subsection{Teorema del resto dell'interpolazione polinomiale}
+Per valutare l'accuratezza dell'approssimazione anche nei punti $x \neq x_i$, si utilizza il seguente risultato fondamentale.
+
+\textbf{Teorema (Resto dell'interpolazione di Lagrange):} Sia $f \in C^{n+1}([a, b])$ e sia $p_n \in \mathbb{P}_n$ il polinomio interpolante $f$ su $n + 1$ nodi distinti $x_0, \dots, x_n \in [a, b]$. Allora, per ogni $x \in [a, b]$, esiste un punto $\xi_x \in (a, b)$ tale che l'errore di interpolazione $r_n(x) = f(x) - p_n(x)$ soddisfa:
+\[
+r_n(x) = f(x) - p_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n + 1)!} \prod_{j=0}^{n} (x - x_j)
+\]
+
+Facendo tendere formalmente tutti i nodi a un unico punto $x_0$, il prodotto $\prod_{j=0}^{n}(x - x_j)$ diventa $(x - x_0)^{n+1}$ e il resto assume la forma del resto di Lagrange della serie di Taylor. Per rendere rigorosa la coincidenza dei nodi si introduce l'\textbf{interpolazione di Hermite}.
+
+Siano dati nodi distinti $x_0, \dots, x_n$ con molteplicità assegnate $k_0, \dots, k_n \in \mathbb{N}$. Si cerca un polinomio $p(x)$ di grado $N = \sum_{i=0}^{n} (k_i + 1) - 1$ che interpoli non solo i valori della funzione, ma anche le sue derivate fino all'ordine $k_i$:
+\[
+p^{(j)}(x_i) = f^{(j)}(x_i), \qquad \forall i = 0, \dots, n, \quad \forall j = 0, \dots, k_i
+\]
+Si dimostra che tale polinomio esiste ed è unico. Due casi particolari notevoli sono:
+\begin{itemize}
+    \item \textbf{Interpolazione standard:} $k_i = 0$ per ogni $i = 0, \dots, n$ (si impone solo il passaggio per i punti).
+    \item \textbf{Polinomio di Taylor troncato:} un solo nodo $n = 0$ con molteplicità $k_0 = m$, che produce:
+    \[
+    p(x) = \sum_{j=0}^{m} \frac{f^{(j)}(x_0)}{j!} (x - x_0)^j = f(x_0) + f'(x_0)(x - x_0) + \dots + \frac{f^{(m)}(x_0)}{m!}(x - x_0)^m
+    \]
+\end{itemize}
+
+\emph{Dimostrazione:} Se $x = x_i$ per qualche $i$, entrambi i membri valgono $0$ e l'identità è banalmente verificata. Supponiamo quindi $x \neq x_i$ per ogni $i = 0, \dots, n$ e fissiamo $x$. Definiamo la funzione ausiliaria nella variabile $y \in [a, b]$:
+\[
+g(y) = r_n(y) - \frac{\omega_{n+1}(y)}{\omega_{n+1}(x)} r_n(x), \qquad \text{dove } \omega_{n+1}(y) = \prod_{i=0}^{n} (y - x_i)
+\]
+La funzione $g$ appartiene a $C^{n+1}([a, b])$ e si annulla negli $n + 1$ nodi $x_0, \dots, x_n$ (poiché $r_n(x_i) = 0$ e $\omega_{n+1}(x_i) = 0$) nonché nel punto $y = x$ (poiché $g(x) = r_n(x) - r_n(x) = 0$). Pertanto $g(y)$ possiede almeno $n + 2$ zeri distinti in $[a, b]$. Applicando ripetutamente il \textbf{Teorema di Rolle}:
+\begin{itemize}
+    \item $g'(y)$ possiede almeno $n + 1$ zeri distinti in $(a, b)$;
+    \item $g''(y)$ possiede almeno $n$ zeri distinti in $(a, b)$;
+    \item $\dots$
+    \item $g^{(n+1)}(y)$ possiede almeno $1$ zero $\xi_x \in (a, b)$.
+\end{itemize}
+Osservando che $p_n^{(n+1)}(y) \equiv 0$ (in quanto $p_n$ ha grado $\le n$) e che $\omega_{n+1}(y) = y^{n+1} + \text{termini di grado inferiore}$ ha derivata $(n+1)$-esima costante uguale a $(n + 1)!$, valutando $g^{(n+1)}(\xi_x) = 0$ si ricava:
+\[
+0 = g^{(n+1)}(\xi_x) = f^{(n+1)}(\xi_x) - \frac{(n + 1)!}{\omega_{n+1}(x)} r_n(x) \implies r_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n + 1)!} \prod_{i=0}^{n} (x - x_i)
+\]
+\hfill $\blacksquare$
+
+\subsection{Fenomeno di Runge e approssimazione Spline}
+Dalla formula del resto $r_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n+1)!} \prod_{i=0}^{n} (x - x_i)$, si osserva che l'errore dipende sia dalla crescita delle derivate $(n+1)$-esime di $f$, sia dall'ampiezza del polinomio nodale $\omega_{n+1}(x)$. Aumentare il grado $n$ di un unico polinomio interpolante globale su nodi equispaziati non garantisce la convergenza: per funzioni analitiche con derivate che crescono rapidamente (come la funzione di Runge $f(x) = \frac{1}{1 + x^2}$ su $[-5, 5]$), compaiono violente oscillazioni agli estremi dell'intervallo note come \textbf{fenomeno di Runge}.
+
+Per ovviare a questo problema esistono due strategie principali:
+\begin{enumerate}
+    \item \textbf{Nodi di Chebyshev:} Distribuire i nodi più fittamente vicino ai bordi dell'intervallo $[a, b]$ tramite la proiezione di punti equispaziati sulla semicirconferenza unitaria:
+    \[
+    x_i = \frac{a + b}{2} + \frac{b - a}{2} \cos\left( \frac{i \pi}{n} \right), \qquad i = 0, \dots, n
+    \]
+    Tali nodi minimizzano la norma infinito del polinomio nodale $\max_{x \in [a,b]} |\omega_{n+1}(x)|$, sopprimendo le oscillazioni ai bordi.
+    \item \textbf{Interpolazione composita (Spline):} Anziché usare un unico polinomio di grado elevato su tutto $[a, b]$, si suddivide l'intervallo in tanti sottointervalli piccoli di ampiezza $h$ e si interpola localmente con polinomi di grado basso (es. lineare o cubico, imponendo condizioni di raccordo continuo sulle derivate). Su ogni sottointervallo di ampiezza $h$, ciascun fattore $|x - x_i| \le h$, garantendo che il resto decresca come $O(h^{n+1})$ al raffinarsi della griglia ($h \to 0$).
+\end{enumerate}
+
+\section{Implementazione in Python e Analisi Sperimentale}
+
+\subsection{Interpolazione con Vandermonde e fenomeno di Runge}
+In NumPy la matrice di Vandermonde si costruisce con \texttt{np.vander(x)}. Prestare attenzione all'ordinamento: \texttt{np.vander} dispone le potenze in ordine decrescente ($x^n, x^{n-1}, \dots, 1$), che è esattamente la convenzione attesa dalla funzione \texttt{np.polyval(a, y)} per valutare il polinomio nei punti \texttt{y}.
+
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Definizione dei nodi equispaziati e di Chebyshev su [-5, 5]
+N = 16
+x = np.linspace(-5, 5, N)
+xC = 5 * np.cos(np.linspace(0, np.pi, N))
+
+# Funzioni test: cos(x) e funzione di Runge 1 / (1 + x^2)
+f1 = np.cos
+f2 = lambda x: 1.0 / (1.0 + x**2)
+
+# Costruzione matrice di Vandermonde e calcolo coefficienti
+V = np.vander(x)
+a1 = np.linalg.solve(V, f1(x))
+a2 = np.linalg.solve(V, f2(x))
+
+# Valutazione su una griglia fitta e visualizzazione
+y = np.linspace(-5, 5, 200)
+
+plt.figure(figsize=(10, 4))
+plt.subplot(1, 2, 1)
+plt.plot(y, f1(y), label="cos(x)")
+plt.plot(y, np.polyval(a1, y), "--", label="p(x)")
+plt.xlabel("x")
+plt.legend()
+
+plt.subplot(1, 2, 2)
+plt.plot(y, f2(y), label="1 / (1 + x^2)")
+plt.plot(y, np.polyval(a2, y), "--", label="p(x)")
+\end{lstlisting}
+
+\textbf{Spiegazione dei costrutti e delle funzioni utilizzati:}
+\begin{itemize}
+    \item \texttt{np.linspace(start, stop, N)}: genera un vettore di \texttt{N} punti equispaziati nell'intervallo chiuso $[\text{start}, \text{stop}]$, estremi inclusi (a differenza di \texttt{np.arange} che lavora con il passo).
+    \item \texttt{lambda x: 1.0 / (1.0 + x**2)}: definisce una funzione anonima in linea. L'operatore \texttt{**} rappresenta l'elevamento a potenza; grazie al \emph{broadcasting} di NumPy, passando un intero array \texttt{x} alla funzione, le operazioni \texttt{**2}, \texttt{+} e \texttt{/} vengono applicate simultaneamente a ogni elemento del vettore.
+    \item \texttt{np.vander(x)}: costruisce la matrice di Vandermonde quadrata associata al vettore \texttt{x}, ordinando le colonne per potenze decrescenti da $x^{N-1}$ fino a $x^0 = 1$.
+    \item \texttt{np.polyval(a, y)}: valuta il polinomio di coefficienti \texttt{a} (ordinati dalla potenza più alta al termine noto, esattamente come restituiti risolvendo il sistema con \texttt{np.vander}) in tutti i punti del vettore \texttt{y}. Per farlo in modo rapido e numericamente accurato (in tempo $O(n)$), utilizza internamente lo \textbf{schema di Horner} anziché calcolare esplicitamente ogni singola potenza $y^k$.
+    \item \texttt{plt.subplot(righe, colonne, indice)}: suddivide la finestra grafica di Matplotlib in una griglia (qui 1 riga e 2 colonne) e seleziona il riquadro attivo in cui disegnare i grafici successivi tramite \texttt{plt.plot}.
+\end{itemize}
+
+\subsection{Ruolo del mal condizionamento della matrice di Vandermonde}
+Calcolando \texttt{np.linalg.cond(V)} per $N = 16$ nodi su $[-5, 5]$, si ottiene un numero di condizionamento altissimo ($\kappa(V) \approx 2.95 \times 10^{11}$). Nonostante ciò, il polinomio interpolante $p(x)$ per $\cos(x)$ appare estremamente accurato e il residuo sui nodi $\|Va - f(x)\|$ è trascurabile.
+
+\textbf{Spiegazione del fenomeno:} Il numero di condizionamento $\kappa(V)$ misura l'errore relativo sui \emph{coefficienti} $a$ del polinomio nella base monomiale ($\frac{\|\delta a\|}{\|a\|}$), non l'errore nella valutazione puntuale $p(x) = (Va)_i$ (il residuo). In un sistema mal condizionato risolto con algoritmi stabili all'indietro (come l'eliminazione gaussiana con pivoting parziale usata da \texttt{np.linalg.solve}), eventuali grandi errori sui singoli coefficienti $a_j$ risultano fortemente correlati tra loro e si cancellano quasi esattamente quando il polinomio viene valutato nell'intervallo dei nodi, producendo un residuo $Va - b$ molto piccolo. Il mal condizionamento diventa invece critico e disastroso quando:
+\begin{itemize}
+    \item si ha bisogno del valore fisico o analitico dei singoli coefficienti $a_j$;
+    \item si vuole estrapolare il polinomio al di fuori dell'intervallo $[a, b]$ dei nodi (dove le cancellazioni non avvengono più e gli errori sui termini di grado alto esplodono);
+    \item si aumenta ulteriormente il grado $n$ fino a far perdere ogni cifra significativa nella risoluzione del sistema.
+\end{itemize}
+
+\subsection{Esercizio svolto: Approssimazione inversa della molla non lineare}
+Consideriamo la relazione forza-allungamento di una molla non lineare:
+\[
+F(x) = kx + \alpha x^3, \qquad \alpha > 0
+\]
+Poiché $F'(x) = k + 3\alpha x^2 > 0$ per $k > 0$, la funzione $F(x)$ è strettamente crescente e quindi invertibile. Per approssimare velocemente la funzione inversa $x(F)$ sull'intervallo $[0, F_{\max}]$ senza risolvere ogni volta un'equazione cubica, possiamo campionare $N$ valori di allungamento $x_i$, calcolare le corrispondenti forze $F_i = F(x_i)$ e costruire il polinomio interpolante $p(F) \approx x(F)$ sui nodi $(F_i, x_i)$, confrontandolo con il modello lineare $x_{\text{lin}}(F) = F / k$ (che trascura il termine cubico $\alpha x^3$).
+
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Parametri fisici della molla
+k = 10.0       # Costante elastica lineare [N/m]
+alpha = 2.5    # Coefficiente di non linearita [N/m^3]
+x_max = 2.0    # Allungamento massimo [m]
+
+F_diretta = lambda x: k * x + alpha * (x**3)
+F_max = F_diretta(x_max)
+
+# Campionamento di N nodi tramite punti di Chebyshev su [0, x_max]
+N = 10
+t = np.cos(np.linspace(np.pi, 0, N)) # Da -1 a 1 in ordine crescente
+x_nodi = 0.5 * x_max * (t + 1.0)
+F_nodi = F_diretta(x_nodi)
+
+# Interpolazione inversa x(F): F_nodi sono le ascisse, x_nodi le ordinate
+V = np.vander(F_nodi)
+coeff_inv = np.linalg.solve(V, x_nodi)
+
+# Griglia fitta per il confronto (partiamo da x per avere il riferimento esatto)
+x_test = np.linspace(0, x_max, 300)
+F_test = F_diretta(x_test)
+
+x_interp = np.polyval(coeff_inv, F_test)
+x_lineare = F_test / k
+
+# Grafico del confronto e dell'errore assoluto
+plt.figure(figsize=(10, 4))
+plt.subplot(1, 2, 1)
+plt.plot(F_test, x_test, "k-", linewidth=2, label="Esatta x(F)")
+plt.plot(F_test, x_interp, "r--", label=f"Polinomio interp. (N={N})")
+plt.plot(F_test, x_lineare, "b:", label="Modello lineare F/k")
+plt.xlabel("Forza F [N]")
+plt.ylabel("Allungamento x [m]")
+plt.legend()
+
+plt.subplot(1, 2, 2)
+plt.semilogy(F_test, np.abs(x_test - x_interp) + 1e-16, "r-", label="Errore interpolazione")
+plt.semilogy(F_test, np.abs(x_test - x_lineare) + 1e-16, "b--", label="Errore lineare")
+plt.xlabel("Forza F [N]")
+plt.ylabel("Errore assoluto |x - x_approx|")
+plt.legend()
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\textbf{Spiegazione dei costrutti e delle funzioni utilizzati:}
+\begin{itemize}
+    \item \texttt{np.cos(np.linspace(np.pi, 0, N))}: genera i nodi di Chebyshev standard sull'intervallo $[-1, 1]$ in ordine strettamente crescente (partendo da $\cos(\pi) = -1$ fino a $\cos(0) = 1$), che vengono poi traslati e riscalati sull'intervallo $[0, x_{\max}]$ tramite la trasformazione affine $0.5 \cdot x_{\max} \cdot (t + 1)$.
+    \item \texttt{plt.semilogy(x, y, ...)}: traccia un grafico con l'asse delle ascisse in scala lineare e l'asse delle ordinate in scala logaritmica in base 10. È lo strumento standard nel calcolo numerico per visualizzare gli errori, poiché permette di leggere direttamente l'ordine di grandezza dell'accuratezza (es. $10^{-15}$ contro $10^{-1}$).
+    \item \texttt{np.abs(...) + 1e-16}: calcola il valore assoluto della differenza vettoriale per ottenere l'errore assoluto punto per punto. L'aggiunta di \texttt{1e-16} (ordine della precisione di macchina $\varepsilon_{\text{mach}}$ in \texttt{float64}) evita che eventuali errori esattamente pari a zero causino avvisi o interruzioni nel grafico logaritmico ($\log_{10}(0) = -\infty$).
+    
+\end{itemize}
+
+Dal confronto emerge che il modello lineare $x_{\text{lin}}(F) = F / k$ sovrastima progressivamente l'allungamento al 
+crescere della forza (poiché ignora l'irrigidimento dovuto al termine $+\alpha x^3$), generando un errore macroscopico per carichi elevati, 
+mentre il polinomio interpolante di grado $N - 1 = 9$ ricostruisce la legge inversa $x(F)$ con un'accuratezza prossima alla precisione di macchina 
+sull'intero intervallo $[0, F_{\max}]$.
+
+\end{document}
