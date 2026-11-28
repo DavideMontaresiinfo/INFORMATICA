@@ -1,0 +1,76 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "df4e9cc7",
+   "metadata": {
+    "vscode": {
+     "languageId": "latex"
+    }
+   },
+   "outputs": [
+    {
+     "ename": "",
+     "evalue": "",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[1;31mRunning cells with 'venv (3.12.3) (Python 3.12.3)' requires the ipykernel package.\n",
+      "\u001b[1;31mInstall 'ipykernel' into the Python environment. \n",
+      "\u001b[1;31mCommand: '/home/davide/Documenti/INFORMATICA/venv/bin/python -m pip install ipykernel -U --force-reinstall'"
+     ]
+    }
+   ],
+   "source": [
+    "\\documentclass[a4paper]{article}\n",
+    "\\usepackage[a4paper, margin=2.5cm]{geometry}\n",
+    "\\usepackage{enumitem}\n",
+    "\\usepackage{amsmath}\n",
+    "\\usepackage{amssymb}\n",
+    "\\usepackage{booktabs}\n",
+    "\\usepackage{xcolor}\n",
+    "\\usepackage{hyperref}\n",
+    "\\usepackage{listings}\n",
+    "\\usepackage{graphicx}\n",
+    "\n",
+    "\\begin{document}\n",
+    "\n",
+    "\\subsection{Ricorsione, QuickSort e Divide et Impera}\n",
+    "Il paradigma divide et impera si struttura in tre fasi:\n",
+    "\\begin{enumerate}\n",
+    "    \\item \\textbf{Dividi:} il problema viene suddiviso in sottoproblemi più piccoli, simili al problema originale.\n",
+    "    \\item \\textbf{Risolvi:} i sottoproblemi vengono risolti in modo ricorsivo, cioè chiamando la stessa funzione sui sottoproblemi più piccoli.\n",
+    "    Se i sottoproblemi sono abbastanza piccoli, vengono risolti direttamente.\n",
+    "    \\item \\textbf{Combina:} le soluzioni dei sottoproblemi vengono combinate per ottenere la soluzione del problema originale.\n",
+    "\\end{enumerate}\n",
+    "\n",
+    "Un esempio classico di questo paradigma è l'algoritmo di ordinamento QuickSort (QS).\n",
+    "QuickSort utilizza la ricorsione per ordinare un array di elementi.\n",
+    "\\begin{enumerate}\n",
+    "    \\item \\textbf{Pivot:} sceglie un elemento dell'array chiamato pivot e organizza gli altri elementi in due sottogruppi: quelli minori del pivot e quelli maggiori del pivot. Il pivot si trova quindi nella sua posizione definitiva.\n",
+    "    \\item \\textbf{Risolvi ricorsivamente:} i due sottogruppi vengono ordinati in modo ricorsivo.\n",
+    "    \\item \\textbf{Combina:} le soluzioni dei sottogruppi vengono combinate per ottenere l'array ordinato.\n",
+    "\\end{enumerate}\n",
+    "\n",
+    "Il QS ha una complessità media, ottenuta scegliendo il pivot in modo casuale, di $O(n \\log n)$. Nel caso migliore, cioè quando il pivot è sempre il mediano a ogni passo, la complessità è anch'essa $O(n \\log n)$.\n",
+    "Nel caso peggiore può arrivare a $O(n^2)$. Questo si verifica quando l'array è già ordinato o quasi ordinato e il pivot scelto è sempre il massimo o il minimo.\n",
+    "Tuttavia, con una buona scelta del pivot (ad esempio, scegliendo un elemento casuale), la probabilità di incorrere nel caso peggiore diminuisce significativamente.\n",
+    "\n",
+    "\\end{document}\n"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "venv (3.12.3)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.12.3"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
