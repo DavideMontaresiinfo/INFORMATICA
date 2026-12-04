@@ -10,6 +10,20 @@
 \usepackage{hyperref}
 \usepackage{listings}
 \usepackage{graphicx}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+\raggedbottom
+
+\theoremstyle{definition}
+\newtheorem{definizione}{Definizione}[section]
+\newtheorem{osservazione}{Osservazione}[section]
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
 
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{backcolour}{rgb}{0.96,0.96,0.97}
@@ -768,7 +782,8 @@ const std::vector<FuncPtr> funzioni = {
 
 \textbf{Spiegazione dei nuovi costrutti C++}:
 \begin{enumerate}
-    \item \verb|using FuncPtr = std::vector<int> (*)(std::vector<int>\&, std::vector<int>\&);|: 
+   \item Definizione del tipo puntatore a funzione:
+    \lstinline[language=C++,basicstyle=\ttfamily\small]!using FuncPtr = std::vector<int> (*)(std::vector<int>&, std::vector<int>&);!
         definisce un alias di tipo chiamato \texttt{FuncPtr} che rappresenta un \textbf{puntatore a funzione}.
         Indica l'indirizzo di una qualsiasi funzione che accetta due riferimenti a \texttt{std::vector<int>} e restituisce un \texttt{std::vector<int>}. 
         Questo permette di inserire le tre funzioni di intersezione dentro un unico vettore \texttt{funzioni} e testarle ciclicamente in modo uniforme.
@@ -1193,21 +1208,24 @@ Un \textbf{albero ricoprente} (\emph{spanning tree}) di un grafo non orientato $
 Per elaborare algoritmicamente un grafo $G = (V, E)$ con $V = \{0, \dots, n - 1\}$, esistono due strutture dati standard per memorizzarlo in memoria centrale:
 
 \begin{enumerate}
-    \item \textbf{Matrice di adiacenza:} È una matrice quadrata $A$ di dimensione $n \times n$ (in C++ \texttt{std::vector<std::vector<int>> A(n, std:: vector<int>(n, 0)), bool orientato = false} dove il bool è false di default ) le cui celle sono definite da:
+    \item \textbf{Matrice di adiacenza:}
+    È una matrice quadrata $A$ di dimensione $n \times n$ (in C++, ad esempio:
+    \texttt{std::vector<std::vector<int>> A(n, std::vector<int>(n, 0));},
+    dove il parametro \texttt{bool orientato = false} è impostato a \texttt{false} per default) le cui celle sono definite da:
     \[
-    A[u][v] = \begin{cases} 1 & \text{se } (u, v) \in E \\ 0 & \text{se } (u, v) \notin E \end{cases}
+    A[u][v] = \begin{cases} 1 & \text{se } (u, v) \in E, \\ 0 & \text{se } (u, v) \notin E. \end{cases}
     \]
-    Nei grafi non orientati, l'esistenza di $\{u, v\}$ implica $A[u][v] = A[v][u] = 1$: la matrice è pertanto \textbf{simmetrica} rispetto alla diagonale principale (che contiene tutti $0$ in assenza di cappi). 
-    Se orientata si scrive true nel comando e la matrice \textbf{non è più simmetrica}. 
-    Ha bisogno di essere inizializzata inserendo tutti 0 in ogni casella. Se il grafo è pesato al posto degli 1 nella matrice si assegna il peso.
-    L'implementazione in c++ è del tipo:
-    \begin{lstlisting}
-       void aggiungiArcoMatrice(Matrice& A, int u, int v,
-                        bool orientato = false) {
-            A[u][v] = 1;
-            if (!orientato)
-                A[v][u] = 1;
+    Nei grafi non orientati, l'esistenza dell'arco $\{u, v\}$ implica $A[u][v] = A[v][u] = 1$: la matrice è pertanto \textbf{simmetrica} rispetto alla diagonale principale (che contiene tutti $0$ in assenza di cappi). Se il grafo è orientato, si passa \texttt{true} al parametro \texttt{orientato} e la matrice \textbf{non è più simmetrica}.
+
+    Richiede di essere inizializzata inserendo tutti $0$ in ogni casella. Se il grafo è pesato, al posto di $1$ nella matrice si assegna il peso dell'arco. Una possibile implementazione in C++ è la seguente:
+    \begin{lstlisting}[language=C++]
+    void aggiungiArcoMatrice(Matrice& A, int u, int v,
+                            bool orientato = false) {
+        A[u][v] = 1;
+        if (!orientato) {
+            A[v][u] = 1;
         }
+    }
     \end{lstlisting}
 
     \item \textbf{Liste di adiacenza:} È un array di $n$ liste o vettori dinamici (in C++ \texttt{std::vector<std:: vector<int>> G(n)}), in cui per ogni nodo $u \in V$, la lista \texttt{G[u]} memorizza esplicitamente i soli nodi adiacenti appartenenti a $N^+(u)$ (nei grafi orientati) oppure a $N(u)$ (nei grafi non orientati).
@@ -1231,16 +1249,18 @@ Per elaborare algoritmicamente un grafo $G = (V, E)$ con $V = \{0, \dots, n - 1\
 
 \begin{table}[!ht]
 \centering
-\begin{tabular}{lll}
+\caption{Confronto tra matrice di adiacenza e liste di adiacenza non ordinate ($n$ vertici, $m$ archi, $d^+(u)$ grado uscente di $u$).}
+\label{tab:confronto-grafi}
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}X l >{\RaggedRight\arraybackslash}p{4.3cm}}
 \toprule
-\textbf{Operazione} & \textbf{Matrice di adiacenza} & \textbf{Liste di adiacenza (non ordinate)} \\
+\textbf{Operazione} & \textbf{Matrice} & \textbf{Liste di adiacenza (non ordinate)} \\
 \midrule
 Spazio in memoria & $\Theta(n^2)$ & $\Theta(n + m)$ \\
 Verifica esistenza arco $(u,v)$ & $\Theta(1)$ & $O(d^+(u) + 1)$ \\
 Scansione di tutti i vicini di $u$ & $\Theta(n)$ & $\Theta(d^+(u) + 1)$ \\
 Inserimento arco $(u,v)$ (senza ricerca) & $\Theta(1)$ & $\Theta(1)$ ammortizzato \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{Rappresentazione dei pesi}
@@ -1652,31 +1672,65 @@ La funzione $g$ appartiene a $C^{n+1}([a, b])$ e si annulla negli $n + 1$ nodi $
     \item $\dots$
     \item $g^{(n+1)}(y)$ possiede almeno $1$ zero $\xi_x \in (a, b)$.
 \end{itemize}
-Osservando che $p_n^{(n+1)}(y) \equiv 0$ (in quanto $p_n$ ha grado $\le n$) e che $\omega_{n+1}(y) = y^{n+1} + \text{termini di grado inferiore}$ ha derivata $(n+1)$-esima costante uguale a $(n + 1)!$, valutando $g^{(n+1)}(\xi_x) = 0$ si ricava:
-\[
-0 = g^{(n+1)}(\xi_x) = f^{(n+1)}(\xi_x) - \frac{(n + 1)!}{\omega_{n+1}(x)} r_n(x) \implies r_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n + 1)!} \prod_{i=0}^{n} (x - x_i)
-\]
-\hfill $\blacksquare$
+Osservando che $p_n^{(n+1)}(y) \equiv 0$ (poiché $p_n$ ha grado $\le n$)
+e che $\omega_{n+1}(y) = y^{n+1} + \text{termini di grado inferiore}$
+ha derivata $(n+1)$-esima costante uguale a $(n + 1)!$, valutando
+$g^{(n+1)}(\xi_x) = 0$ si ricava:
+\begin{align*}
+0 = g^{(n+1)}(\xi_x)
+  &= f^{(n+1)}(\xi_x) - \frac{(n + 1)!}{\omega_{n+1}(x)} r_n(x) \\
+\implies r_n(x)
+  &= \frac{f^{(n+1)}(\xi_x)}{(n + 1)!} \prod_{i=0}^{n} (x - x_i) \hfill \blacksquare
+\end{align*}
 
 \subsection{Fenomeno di Runge e approssimazione Spline}
-Dalla formula del resto $r_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n+1)!} \prod_{i=0}^{n} (x - x_i)$, si osserva che l'errore dipende sia dalla crescita delle derivate $(n+1)$-esime di $f$, sia dall'ampiezza del polinomio nodale $\omega_{n+1}(x)$. Aumentare il grado $n$ di un unico polinomio interpolante globale su nodi equispaziati non garantisce la convergenza: per funzioni analitiche con derivate che crescono rapidamente (come la funzione di Runge $f(x) = \frac{1}{1 + x^2}$ su $[-5, 5]$), compaiono violente oscillazioni agli estremi dell'intervallo note come \textbf{fenomeno di Runge}.
+Dalla formula del resto
+\[
+r_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n+1)!} \prod_{i=0}^{n} (x - x_i),
+\]
+si osserva che l'errore dipende sia dalla crescita delle derivate
+$(n+1)$-esime di $f$, sia dall'ampiezza del polinomio nodale
+$\omega_{n+1}(x)$. Aumentare il grado $n$ di un unico polinomio
+interpolante globale su nodi equispaziati non garantisce la
+convergenza: per funzioni analitiche con derivate che crescono
+rapidamente (come la funzione di Runge $f(x) = \frac{1}{1 + x^2}$
+su $[-5, 5]$), compaiono violente oscillazioni agli estremi
+dell'intervallo note come \textbf{fenomeno di Runge}.
 
 Per ovviare a questo problema esistono due strategie principali:
 \begin{enumerate}
-    \item \textbf{Nodi di Chebyshev:} Distribuire i nodi più fittamente vicino ai bordi dell'intervallo $[a, b]$ tramite la proiezione di punti equispaziati sulla semicirconferenza unitaria:
+    \item \textbf{Nodi di Chebyshev:} distribuire i nodi più fittamente
+    vicino ai bordi dell'intervallo $[a, b]$ tramite la proiezione
+    di punti equispaziati sulla semicirconferenza unitaria:
     \[
-    x_i = \frac{a + b}{2} + \frac{b - a}{2} \cos\left( \frac{i \pi}{n} \right), \qquad i = 0, \dots, n
+    x_i = \frac{a + b}{2} + \frac{b - a}{2} \cos\left( \frac{i \pi}{n} \right),
+    \qquad i = 0, \dots, n.
     \]
-    Tali nodi minimizzano la norma infinito del polinomio nodale $\max_{x \in [a,b]} |\omega_{n+1}(x)|$, sopprimendo le oscillazioni ai bordi.
-    \item \textbf{Interpolazione composita (Spline):} Anziché usare un unico polinomio di grado elevato su tutto $[a, b]$, si suddivide l'intervallo in tanti sottointervalli piccoli di ampiezza $h$ e si interpola localmente con polinomi di grado basso (es. lineare o cubico, imponendo condizioni di raccordo continuo sulle derivate). Su ogni sottointervallo di ampiezza $h$, ciascun fattore $|x - x_i| \le h$, garantendo che il resto decresca come $O(h^{n+1})$ al raffinarsi della griglia ($h \to 0$).
+    Tali nodi minimizzano la norma infinito del polinomio nodale
+    $\max_{x \in [a,b]} |\omega_{n+1}(x)|$, sopprimendo le
+    oscillazioni ai bordi.
+
+    \item \textbf{Interpolazione composita (Spline):} anziché usare un
+    unico polinomio di grado elevato su tutto $[a, b]$, si suddivide
+    l'intervallo in tanti sottointervalli piccoli di ampiezza $h$ e si
+    interpola localmente con polinomi di grado basso (es.\ lineare o
+    cubico, imponendo condizioni di raccordo continuo sulle
+    derivate). Su ogni sottointervallo di ampiezza $h$, ciascun
+    fattore $|x - x_i| \le h$, garantendo che il resto decresca come
+    $O(h^{n+1})$ al raffinarsi della griglia ($h \to 0$).
 \end{enumerate}
 
 \section{Implementazione in Python e Analisi Sperimentale}
 
 \subsection{Interpolazione con Vandermonde e fenomeno di Runge}
-In NumPy la matrice di Vandermonde si costruisce con \texttt{np.vander(x)}. Prestare attenzione all'ordinamento: \texttt{np.vander} dispone le potenze in ordine decrescente ($x^n, x^{n-1}, \dots, 1$), che è esattamente la convenzione attesa dalla funzione \texttt{np.polyval(a, y)} per valutare il polinomio nei punti \texttt{y}.
+In NumPy la matrice di Vandermonde si costruisce tramite
+\texttt{np.vander(x)}. Occorre prestare attenzione all'ordinamento:
+\texttt{np.vander} dispone le potenze in ordine decrescente
+($x^n, x^{n-1}, \dots, 1$), che coincide con la convenzione attesa da
+\texttt{np.polyval(a, y)} per valutare il polinomio nei punti
+\texttt{y}.
 
-\begin{lstlisting}
+\begin{lstlisting}[language=Python,breaklines=true,basicstyle=\ttfamily\small]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -1796,5 +1850,256 @@ Dal confronto emerge che il modello lineare $x_{\text{lin}}(F) = F / k$ sovrasti
 crescere della forza (poiché ignora l'irrigidimento dovuto al termine $+\alpha x^3$), generando un errore macroscopico per carichi elevati, 
 mentre il polinomio interpolante di grado $N - 1 = 9$ ricostruisce la legge inversa $x(F)$ con un'accuratezza prossima alla precisione di macchina 
 sull'intero intervallo $[0, F_{\max}]$.
+
+\section{Interpolazione Polinomiale e Scelta dei Nodi}
+% ==============================================================================
+
+Sia data una funzione $f: [a, b] \to \mathbb{R}$. Il problema dell'interpolazione polinomiale consiste nel determinare un polinomio $p(x)$ di grado al più $n$ che assuma gli stessi valori della funzione in $n+1$ punti distinti $x_0, x_1, \dots, x_n \in [a, b]$, detti \textbf{nodi di interpolazione}:
+\[
+p(x_i) = f(x_i), \qquad i = 0, 1, \dots, n.
+\]
+
+Una domanda fondamentale dal punto di vista numerico è: \emph{come scegliere i nodi $x_i$ affinché il polinomio $p(x)$ approssimi bene $f(x)$ su tutto l'intervallo $[a, b]$?}
+
+\subsection{Nodi equispaziati e fenomeno di Runge}
+
+La scelta più intuitiva consiste nel prendere $n+1$ nodi equispaziati con passo $h = \frac{b-a}{n}$, ossia $x_i = a + ih$ per $i = 0, \dots, n$. Tuttavia, all'aumentare del grado $n$ del polinomio, questa scelta può provocare il cosiddetto \textbf{fenomeno di Runge}: il polinomio interpolante presenta forti oscillazioni indesiderate in prossimità degli estremi (i bordi) dell'intervallo $[a, b]$, portando l'errore massimo a divergere invece di diminuire.
+
+Per evitare il fenomeno di Runge esistono due strategie principali: ricorrere alle \textbf{soluzioni spline} oppure scegliere una distribuzione non uniforme dei nodi, come i \textbf{nodi di Chebyshev}.
+
+\subsection{Soluzioni Spline}
+
+Per una funzione $f: [a, b] \to \mathbb{R}$ da interpolare nei nodi $x_i$ tramite la condizione $f(x_i) = p(x_i)$, le \textbf{soluzioni spline} consistono nell'approssimazione della funzione mediante \textbf{polinomi a tratti}. Invece di costruire un unico polinomio di grado elevato su tutto $[a, b]$, si suddivide l'intervallo in sottointervalli e si definisce un polinomio di grado basso su ciascuno di essi.
+
+Per garantire la regolarità globale della funzione approssimante nei nodi di raccordo, è necessario imporre delle condizioni su questi polinomi, ossia la \textbf{continuità delle derivate $j$-esime} per $j = 0, \dots, p$:
+\begin{itemize}
+    \item $j = 0$: continuità della funzione;
+    \item $j = 1$: continuità della derivata prima (tangente continua);
+    \item $j = 2$: continuità della derivata seconda (curvatura continua, tipica delle spline cubiche).
+\end{itemize}
+
+\subsection{Nodi di Chebyshev}
+
+Un'alternativa fondamentale consiste nell'utilizzo della \textbf{base e dei nodi di Chebyshev}, che prevedono di scegliere i nodi sull'intervallo di riferimento $[-1, 1]$ infittendoli verso i bordi secondo la formula:
+\[
+x_i = \cos\!\left(\frac{i\pi}{n+1}\right), \qquad i = 0, \dots, n.
+\]
+Questa scelta presenta due vantaggi principali:
+\begin{enumerate}
+    \item \textbf{Buon condizionamento}: la matrice di Vandermonde associata risulta ben condizionata, limitando la propagazione degli errori numerici.
+    \item \textbf{Quasi-ottimalità}: il polinomio interpolante $p(x)$ è \emph{quasi ottimo} rispetto all'errore massimo $\max_{x \in [-1, 1]} |f(x) - p(x)|$.
+\end{enumerate}
+
+Più precisamente, \textbf{quasi ottimo} significa che esiste una costante $C$ tale che:
+\[
+\max_{x \in [-1, 1]} |f(x) - p(x)| \le C \cdot \max_{x \in [-1, 1]} |f(x) - q(x)| \qquad \text{per ogni polinomio } q \text{ di grado } \le n.
+\]
+In particolare, si confronta il polinomio interpolante di Chebyshev con il polinomio che minimizza $\max_{x \in [-1, 1]} |f(x) - q(x)|$ (detto polinomio di migliore approssimazione uniforme).
+
+Per un dominio generale $[a, b]$, è sufficiente applicare una trasformazione affine per riportare l'intervallo $[a, b]$ in $[-1, 1]$ (e viceversa) e riapplicare la costruzione di Chebyshev:
+\[
+\tilde{x}_i = \frac{a+b}{2} + \frac{b-a}{2} x_i.
+\]
+
+\subsection{Interpolazione sulla circonferenza unitaria e Trasformata di Fourier}
+
+Consideriamo ora il caso in cui il dominio non sia un intervallo reale con bordi, bensì la circonferenza unitaria nel piano complesso:
+\[
+S^1 = \{ z \in \mathbb{C} : |z| = 1 \}, \qquad z = e^{i\theta}.
+\]
+Poiché $S^1$ è una curva chiusa priva di bordi, la scelta di nodi equispaziati in angolo (passo angolare costante $h$) non soffre del fenomeno di Runge. In particolare:
+\begin{itemize}
+    \item la matrice di Vandermonde associata ai nodi equispaziati su $S^1$ ha \textbf{numero di condizionamento pari a $1$} (è una matrice unitaria a meno di un fattore di scala);
+    \item poiché $z^k = (e^{i\theta})^k = e^{ik\theta}$, un polinomio di grado $k$ nella variabile $z$ corrisponde esattamente a una \textbf{serie di Fourier troncata} a $k$ termini;
+    \item l'interpolazione su $S^1$ in nodi equispaziati coincide dunque con la \textbf{Trasformata Discreta di Fourier (DFT)}.
+\end{itemize}
+
+% ==============================================================================
+\section{Integrazione Numerica (Formule di Quadratura)}
+% ==============================================================================
+
+Data una funzione $f(t)$ definita su $[a, b]$, vogliamo approssimare il suo integrale definito:
+\[
+S[f] = \int_a^b f(t)\,dt.
+\]
+Una \textbf{formula di quadratura} approssima $S[f]$ mediante una combinazione lineare dei valori della funzione calcolati in $n+1$ nodi $x_i \in [a, b]$ con opportuni pesi $w_i \in \mathbb{R}$:
+\[
+S_n[f] = \sum_{i=0}^{n} w_i f(x_i) \approx S[f].
+\]
+
+\begin{definizione}[Grado di precisione]
+Una formula di quadratura $S_n$ ha \textbf{grado di precisione} $m$ se integra esattamente tutti i polinomi di grado al più $m$, ossia:
+\[
+S[p] = S_n[p] \qquad \forall\, p \text{ polinomio con } \deg(p) \le m,
+\]
+ed esiste almeno un polinomio di grado $m+1$ per cui l'uguaglianza non vale.
+\end{definizione}
+
+\begin{osservazione}[Riduzione alla base canonica]
+Per la linearità dell'integrale $S$ e della formula $S_n$, la condizione $S[p] = S_n[p]$ per ogni polinomio di grado $\le m$ è equivalente a verificare l'uguaglianza sui soli monomi della base canonica:
+\[
+S[x^k] = S_n[x^k], \qquad \forall\, k = 0, 1, \dots, m.
+\]
+Infatti, scrivendo $p(x) = a_0 + a_1 x + \dots + a_m x^m$, si ottiene:
+\[
+S[p] = \sum_{k=0}^{m} a_k S[x^k] = \sum_{k=0}^{m} a_k S_n[x^k] = S_n[p].
+\]
+\end{osservazione}
+
+\subsection{Costruzione tramite sistema lineare (Vandermonde)}
+
+Per costruire una formula di quadratura con grado di precisione almeno $m$, imponiamo le $m+1$ condizioni sui monomi:
+\[
+\sum_{i=0}^{n} w_i x_i^k = S[x^k], \qquad k = 0, 1, \dots, m,
+\]
+dove i termini noti sono calcolabili analiticamente:
+\[
+S[x^k] = \int_a^b x^k\,dx = \frac{b^{k+1} - a^{k+1}}{k+1}.
+\]
+Se i nodi $x_0, \dots, x_n$ sono fissati a priori, le condizioni formano un sistema lineare nei pesi $w_0, \dots, w_n$:
+\[
+\begin{pmatrix}
+1 & 1 & \cdots & 1 \\
+x_0 & x_1 & \cdots & x_n \\
+\vdots & \vdots & \ddots & \vdots \\
+x_0^m & x_1^m & \cdots & x_n^m
+\end{pmatrix}
+\begin{pmatrix}
+w_0 \\ w_1 \\ \vdots \\ w_n
+\end{pmatrix}
+=
+\begin{pmatrix}
+S[1] \\ S[x] \\ \vdots \\ S[x^m]
+\end{pmatrix}.
+\]
+Nel caso $n = m$, il sistema è quadrato e la matrice dei coefficienti è la \textbf{matrice di Vandermonde trasposta}, la quale è invertibile se e solo se i nodi sono tutti distinti ($x_i \neq x_j$ per $i \neq j$). Di conseguenza, per ogni scelta di $n+1$ nodi distinti esiste un'unica formula di quadratura con grado di precisione almeno $n$.
+
+\subsection{Costruzione equivalente: quadratura interpolatoria}
+
+Un modo equivalente di ottenere la stessa formula consiste nel costruire il polinomio $p(x)$ di grado $\le n$ che interpola $f$ nei nodi $x_0, \dots, x_n$ e integrarlo esattamente. Esprimendo $p(x)$ nella base dei polinomi di Lagrange $L_i(x)$:
+\[
+p(x) = \sum_{i=0}^{n} f(x_i) L_i(x),
+\]
+si ricava:
+\[
+S_n[f] = \int_a^b p(x)\,dx = \int_a^b \sum_{i=0}^{n} f(x_i) L_i(x)\,dx = \sum_{i=0}^{n} f(x_i) \underbrace{\int_a^b L_i(x)\,dx}_{w_i}.
+\]
+Si osserva immediatamente che:
+\begin{itemize}
+    \item i pesi $w_i = \int_a^b L_i(x)\,dx$ \textbf{non dipendono dalla funzione $f$}, ma solo dai nodi e dall'intervallo;
+    \item se $f$ è un polinomio di grado $\le n$, allora $p(x) \equiv f(x)$, per cui il grado di precisione è almeno $n$ e la formula coincide con quella ottenuta tramite la matrice di Vandermonde.
+\end{itemize}
+
+\subsection{Formule Gaussiane}
+
+Nella costruzione precedente i nodi $x_0, \dots, x_n$ erano fissati, lasciando inutilizzati $n+1$ gradi di libertà. Se si scelgono opportunamente \emph{sia i nodi $x_i$ sia i pesi $w_i$}, si ottengono le \textbf{formule di quadratura Gaussiane}, che raggiungono il grado di precisione massimo possibile:
+\[
+m = 2n + 1.
+\]
+Il calcolo dei nodi e dei pesi gaussiani può essere ricondotto a un problema agli autovalori e autovettori (associato ai polinomi ortogonali sull'intervallo).
+
+\subsection{Stima dell'errore e formule di Newton-Cotes composte}
+
+L'errore di una formula di quadratura interpolatoria dipende dall'errore di interpolazione $|f(x) - p_n(x)|$. Ricordando la formula del resto di Lagrange per l'interpolazione polinomiale (per $f \in C^{n+1}([a, b])$):
+\[
+f(x) - p_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n+1)!} \prod_{i=0}^{n} (x - x_i), \qquad \xi_x \in [a, b].
+\]
+L'errore è controllabile se $f$ è sufficientemente regolare e se le distanze $|x - x_i|$ sono piccole, ossia se l'intervallo di integrazione è stretto. Su intervalli ampi conviene quindi utilizzare le \textbf{formule di integrazione composte (Newton-Cotes composte)}: si suddivide $[a, b]$ in $N$ sottointervalli di ampiezza $h = \frac{b-a}{N}$ e si applica una formula semplice con $n$ sotto-passi (nodi equispaziati) su ciascun sottointervallo.
+
+Analizzando l'errore si scopre una distinzione importante tra $n$ pari e $n$ dispari:
+\begin{itemize}
+    \item per $n$ \textbf{dispari}, l'errore globale è di ordine $O(h^{n+1})$;
+    \item per $n$ \textbf{pari}, grazie a una cancellazione per simmetria nell'integrale del termine nodale, si guadagna un ordine di convergenza e l'errore globale è $O(h^{n+2})$.
+\end{itemize}
+Per questo motivo le formule con $n$ pari risultano particolarmente vantaggiose.
+
+\begin{table}[h!]
+\centering
+\caption{Principali formule di Newton-Cotes composte con passo $h = \frac{b-a}{N}$.}
+\label{tab:newton-cotes}
+\begin{tabularx}{\textwidth}{@{} c >{\raggedright\arraybackslash}p{2.6cm} >{\centering\arraybackslash}X c @{}}
+\toprule
+\textbf{Grado $n$} & \textbf{Nome} & \textbf{Espressione composta su $N$ sottointervalli} & \textbf{Ordine} \\
+\midrule
+$n = 1$ & Trapezi & $\frac{h}{2} \sum_{i=0}^{N-1} \bigl( f(x_i) + f(x_{i+1}) \bigr)$ & $O(h^2)$ \\[10pt]
+$n = 2$ & Cavalieri-Simpson & $\frac{h}{6} \sum_{i=0}^{N-1} \left( f(x_i) + 4f\!\left(\frac{x_i + x_{i+1}}{2}\right) + f(x_{i+1}) \right)$ & $O(h^4)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{osservazione}
+Il caso $n = 3$ (formula dei $3/8$) ha lo stesso ordine di errore $O(h^4)$ della formula di Cavalieri-Simpson ($n = 2$), ma richiede più valutazioni di funzione per sottointervallo; nella pratica non conviene quindi passare da $n=2$ a $n=3$.
+\end{osservazione}
+
+% ==============================================================================
+\section{Equazioni Differenziali Ordinarie (ODE)}
+% ==============================================================================
+
+Nel caso più semplice in cui la derivata dipende solo dal tempo, ovvero $y'(t) = f(t)$ con $y(t_0) = y_0$, la soluzione si riconduce direttamente a un problema di integrazione:
+\[
+y(t) = y_0 + \int_{t_0}^{t} f(\tau)\,d\tau.
+\]
+Nel caso generale, un \textbf{problema di Cauchy} per un sistema di equazioni differenziali ordinarie (ODE) si scrive come:
+\[
+\begin{cases}
+y'(t) = f(t, y(t)), & t \in [t_0, t_{\max}], \\
+y(t_0) = y_0,
+\end{cases}
+\qquad y: [t_0, t_{\max}] \to \mathbb{R}^n.
+\]
+\emph{Nota:} Quando l'incognita dipende da più variabili (es. spazio e tempo) e compaiono derivate parziali, si parla invece di \textbf{PDE} (Equazioni alle Derivate Parziali), risolte numericamente tramite tecniche quali le \emph{differenze finite} (Finite Differences) o gli \emph{elementi finiti} (Finite Elements).
+
+\subsection{Discretizzazione e Metodo di Eulero Esplicito}
+
+Per approssimare numericamente la soluzione $y(t)$ su $[t_0, t_{\max}]$, si introduce una griglia temporale di passo $h$:
+\[
+t_j = t_0 + jh, \qquad j = 0, 1, \dots, N,
+\]
+e si costruisce una successione di valori $y_j \approx y(t_j)$. I metodi numerici per ODE si dividono in \textbf{espliciti} (dove $y_{j+1}$ è calcolabile direttamente dai valori precedenti) e \textbf{impliciti} (dove $y_{j+1}$ compare anche nel secondo membro e richiede la risoluzione di un'equazione a ogni passo).
+
+Il metodo più semplice è il \textbf{Metodo di Eulero Esplicito (EE)}:
+\[
+\begin{cases}
+y_{j+1} = y_j + h f(t_j, y_j), & j = 0, 1, \dots, N-1, \\
+y_0 = y(t_0).
+\end{cases}
+\]
+Geometricamente, partendo dal punto $(t_j, y_j)$, il metodo approssima la curva soluzione avanzando lungo la retta tangente di pendenza $f(t_j, y_j)$ per un tratto di lunghezza $h$.
+
+\subsection{Consistenza}
+
+\begin{definizione}[Consistenza di ordine $p$]
+Un metodo numerico a un passo si dice \textbf{consistente di ordine $p$} se l'errore locale di troncamento commesso al primo passo (partendo dal dato esatto $y_0 = y(t_0)$) soddisfa:
+\[
+|y_1 - y(t_1)| = O(h^{p+1}) \qquad \text{per } h \to 0.
+\]
+\end{definizione}
+
+\paragraph{Verifica per Eulero Esplicito:}
+Al primo passo, il metodo calcola:
+\[
+y_1 = y_0 + h f(t_0, y_0) = y(t_0) + h y'(t_0).
+\]
+Sviluppando la soluzione esatta $y(t_1) = y(t_0 + h)$ in serie di Taylor con resto di Lagrange intorno a $t_0$:
+\[
+y(t_0 + h) = y(t_0) + h y'(t_0) + \frac{h^2}{2} y''(\xi), \qquad \xi \in (t_0, t_1).
+\]
+Sottraendo le due espressioni si ottiene l'errore locale:
+\[
+y(t_1) - y_1 = \frac{h^2}{2} y''(\xi) = O(h^2).
+\]
+Poiché $p + 1 = 2$, il metodo di Eulero Esplicito è \textbf{consistente di ordine $p = 1$}.
+
+\subsection{Stabilità e Convergenza}
+
+La sola consistenza non è sufficiente per garantire che l'approssimazione finale $y_N$ sia vicina alla soluzione esatta $y(t_{\max})$: a ogni passo si introduce un nuovo errore locale di ordine $O(h^{p+1})$ e, allo stesso tempo, si propaga l'errore accumulato nei passi precedenti.
+
+\begin{itemize}
+    \item \textbf{Stabilità}: garantisce che gli errori commessi a un passo si ``trasportino'' lungo i passi successivi rimanendo dello stesso ordine, senza amplificarsi in modo incontrollato. Nel caso di Eulero Esplicito, la stabilità è garantita se $f(t, y)$ è \textbf{Lipschitziana} rispetto alla variabile $y$ (la stessa ipotesi che assicura l'esistenza e l'unicità della soluzione del problema di Cauchy).
+    \item \textbf{Convergenza}: per coprire l'intervallo $[t_0, t_{\max}]$ con passo $h$ occorrono $N = \frac{t_{\max} - t_0}{h}$ sottointervalli. Accumulando $N$ errori locali di ordine $O(h^{p+1})$ sotto ipotesi di stabilità, l'errore globale finale è della forma:
+    \[
+    |y_N - y(t_{\max})| \approx \frac{t_{\max} - t_0}{h} \cdot O(h^{p+1}) = O(h^p).
+    \]
+\end{itemize}
+In sintesi, un metodo \textbf{consistente di ordine $p$} e \textbf{stabile} è \textbf{convergente di ordine $p$} (per Eulero Esplicito, l'errore globale decresce linearmente con $h$, ossia come $O(h)$).
 
 \end{document}
