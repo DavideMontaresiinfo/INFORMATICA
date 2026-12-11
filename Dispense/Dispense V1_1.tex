@@ -71,6 +71,7 @@
 
 \newpage
 
+\
 \section{Ricorsione , QS}
 Il paradigma dividi et impera si struttura in tre fasi:
 \begin{enumerate}
@@ -2005,7 +2006,7 @@ Analizzando l'errore si scopre una distinzione importante tra $n$ pari e $n$ dis
 \end{itemize}
 Per questo motivo le formule con $n$ pari risultano particolarmente vantaggiose.
 
-\begin{table}[h!]
+\begin{table}[!ht]
 \centering
 \caption{Principali formule di Newton-Cotes composte con passo $h = \frac{b-a}{N}$.}
 \label{tab:newton-cotes}
@@ -2091,5 +2092,235 @@ La sola consistenza non è sufficiente per garantire che l'approssimazione final
     \]
 \end{itemize}
 In sintesi, un metodo \textbf{consistente di ordine $p$} e \textbf{stabile} è \textbf{convergente di ordine $p$} (per Eulero Esplicito, l'errore globale decresce linearmente con $h$, ossia come $O(h)$).
+
+\section{Equazioni Differenziali Ordinarie}
+
+\subsection{Stabilità Assoluta, Problemi Stiff e Metodi Numerici per EDO}
+
+Consideriamo un problema di Cauchy (o problema ai valori iniziali) per un'equazione differenziale ordinaria (EDO) del primo ordine:
+\begin{equation}
+\begin{cases}
+y'(t) = f(t,y), \qquad t \in (t_0, T_{\max}], \\
+y(t_0) = y_0.
+\end{cases}
+\end{equation}
+Fissata una discretizzazione temporale con passo di integrazione $h > 0$ e nodi $t_j = t_0 + jh$ per $j = 0, 1, \dots, N$, un metodo numerico a un passo genera una successione di approssimazioni $\{y_j\}_{j \ge 0}$ tali che $y_j \approx y(t_j)$.
+
+\subsubsection{Ordine di Consistenza e Costo Computazionale}
+
+Un metodo numerico si dice \emph{consistente di ordine $p$} se l'errore locale di troncamento è $O(h^{p+1})$, il che, sotto opportune ipotesi di regolarità e stabilità zero, porta a un errore globale all'istante finale del tipo:
+\begin{equation}
+|y_j - y(t_j)| \sim O(h^p).
+\end{equation}
+In particolare, sia il metodo di \emph{Eulero Esplicito} (EE) sia il metodo di \emph{Eulero Implicito} (EI) sono consistenti di ordine $p = 1$, per cui ci si attende $|y_j - y(t_j)| \sim O(h)$.
+
+\begin{definizione}[Metodo dei Trapezi / Crank--Nicolson]
+Dato il problema di Cauchy $y'(t) = f(t,y)$ con $y(t_0) = y_0$, il metodo dei Trapezi (o di Crank--Nicolson) è definito dallo schema implicito:
+\begin{equation}
+\begin{cases}
+y_{j+1} = y_j + \dfrac{h}{2}\Bigl[ f(t_j, y_j) + f(t_{j+1}, y_{j+1}) \Bigr], \qquad j \ge 0, \\
+y_0 = y_0.
+\end{cases}
+\end{equation}
+\end{definizione}
+
+Per verificare l'ordine di consistenza del metodo dei Trapezi, sostituiamo la soluzione esatta $y(t)$ nello schema e sviluppiamo in serie di Taylor attorno a $t_j$ (indicando con $y'(t_j) = f(t_j, y(t_j))$):
+\begin{align}
+y(t_{j+1}) - y(t_j) - \frac{h}{2}\bigl[y'(t_j) + y'(t_{j+1})\bigr] &= \Bigl(y(t_j) + h y'(t_j) + \frac{h^2}{2} y''(t_j) + O(h^3)\Bigr) - y(t_j) \nonumber \\
+&\quad - \frac{h}{2}\Bigl[y'(t_j) + y'(t_j) + h y''(t_j) + O(h^2)\Bigr] \nonumber \\
+&= O(h^3).
+\end{align}
+Poiché il residuo locale è di ordine $O(h^3)$, il metodo dei Trapezi è consistente di ordine $p = 2$.
+
+\begin{osservazione}[Scelta del passo e numero di punti]
+Su un intervallo di lunghezza fissata (ad esempio $[0,1]$), se si utilizza un metodo di ordine $p$ per ottenere una precisione globale $|y_j - y(t_j)| \le \varepsilon$, la relazione asintotica $|y_j - y(t_j)| \sim O(h^p)$ suggerisce di scegliere un passo tale che:
+\begin{equation}
+h \sim \varepsilon^{1/p} = \sqrt[p]{\varepsilon},
+\end{equation}
+a cui corrisponde un numero di sottointervalli (o punti di discretizzazione) dell'ordine di:
+\begin{equation}
+N \sim \frac{1}{h} \sim \varepsilon^{-1/p}.
+\end{equation}
+Ad esempio, su $[0,1]$ con tolleranza $\varepsilon = 10^{-3}$ e un metodo del primo ordine ($p=1$), si ha $h \sim 10^{-3}$ e quindi $N \sim 1000$ punti. Tale stima è puramente asintotica e presuppone che il passo $h$ non sia ulteriormente limitato da vincoli di stabilità.
+\end{osservazione}
+
+\subsubsection{Analisi Asintotica e Sistemi Lineari}
+
+Per comprendere le criticità legate alla scelta del passo $h$, analizziamo dapprima il comportamento asintotico per $t \to +\infty$ di un sistema lineare non omogeneo:
+\begin{equation}
+y'(t) = -A y(t) + f,
+\end{equation}
+con termine noto costante $f$ e matrice $A$. Imponendo la condizione di equilibrio stazionario $y'(t) = 0$, si ottiene il sistema algebrico:
+\begin{equation}
+A y = f.
+\end{equation}
+Consideriamo ad esempio:
+\begin{equation}
+A = \begin{bmatrix} 1 & 0 \\ 0 & \varepsilon^{-1} \end{bmatrix}, \qquad y_0 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad f = \begin{bmatrix} 1 \\ 1 \end{bmatrix},
+\end{equation}
+con $\varepsilon > 0$ piccolo. Da $A y = f$ segue:
+\begin{equation}
+\begin{bmatrix} 1 & 0 \\ 0 & \varepsilon^{-1} \end{bmatrix} \begin{bmatrix} y_1 \\ y_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix} \implies y_1 = 1, \quad y_2 = \varepsilon,
+\end{equation}
+cosicché l'unico possibile limite per $t \to +\infty$ è $\lim_{t \to +\infty} y(t) = \begin{bmatrix} 1 \\ \varepsilon \end{bmatrix}$.
+
+Più in generale, studiamo un sistema lineare omogeneo diagonalizzabile:
+\begin{equation}
+\begin{cases}
+y'(t) = A y(t), \\
+y(0) = y_0,
+\end{cases}
+\end{equation}
+dove $A = V D V^{-1}$, con $D = \operatorname{diag}(\lambda_1, \lambda_2, \dots, \lambda_n)$ matrice diagonale degli autovalori e $V$ matrice invertibile degli autovettori. Introducendo il cambiamento di coordinate:
+\begin{equation}
+w(t) := V^{-1} y(t) \iff y(t) = V w(t),
+\end{equation}
+e moltiplicando a sinistra l'equazione per $V^{-1}$, si ottiene un sistema disaccoppiato:
+\begin{equation}
+\begin{cases}
+w'(t) = D w(t), \\
+w(0) = V^{-1} y_0.
+\end{cases}
+\end{equation}
+Ciascuna componente $w_j(t)$ soddisfa un'equazione scalare indipendente:
+\begin{equation}
+w_j'(t) = \lambda_j w_j(t), \qquad w_j(0) = (V^{-1} y_0)_j,
+\end{equation}
+la cui soluzione esatta è:
+\begin{equation}
+w_j(t) = e^{\lambda_j t} w_j(0).
+\end{equation}
+Poiché $|e^{\lambda_j t}| = e^{\operatorname{Re}(\lambda_j) t}$, si ha che $w_j(t) \to 0$ per $t \to +\infty$ se e solo se $\operatorname{Re}(\lambda_j) < 0$. Di conseguenza, per il sistema originario:
+\begin{equation}
+\lim_{t \to +\infty} y(t) = 0 \iff \forall \lambda \in \Lambda(A), \quad \operatorname{Re}(\lambda) < 0,
+\end{equation}
+dove $\Lambda(A)$ indica lo spettro di $A$ (l'insieme dei suoi autovalori).
+
+\subsubsection{Equazione Test e Regione di Assoluta Stabilità}
+
+Per studiare la stabilità dei metodi numerici al variare del passo $h$, si introduce l'\emph{equazione test} lineare scalare:
+\begin{equation}
+\begin{cases}
+y'(t) = \lambda y(t), \qquad \lambda \in \mathbb{C}, \\
+y(0) = 1.
+\end{cases}
+\end{equation}
+La soluzione esatta verifica $y(t) \to 0$ per $t \to +\infty$ se e solo se $\operatorname{Re}(\lambda) < 0$.
+
+\begin{definizione}[Regione di Assoluta Stabilità]
+Dato un metodo numerico a un passo applicato all'equazione test $y' = \lambda y$, sia $z = \lambda h \in \mathbb{C}$. Si dice \emph{regione di assoluta stabilità} del metodo l'insieme:
+\begin{equation}
+\mathcal{A} = \bigl\{ z \in \mathbb{C} : \text{la successione numerica } \{y_j\} \text{ è assolutamente stabile (in particolare } y_j \to 0 \text{ per } j \to +\infty\text{)} \bigr\}.
+\end{equation}
+
+\end{definizione}
+
+Per molti metodi a un passo, applicati all'equazione test con $z = \lambda h$, la soluzione numerica al passo $j$ si può scrivere nella forma:
+\begin{equation}
+y_j = \bigl(R(z)\bigr)^j y_0,
+\end{equation}
+dove $R : \mathbb{C} \to \mathbb{C}$ è detta \emph{funzione di stabilità} del metodo. In tal caso, la condizione $y_j \to 0$ per $j \to +\infty$ (con $y_0 \neq 0$) equivale a:
+\begin{equation}
+\mathcal{A} = \bigl\{ z \in \mathbb{C} : |R(z)| < 1 \bigr\}.
+\end{equation}
+
+\paragraph{Eulero Esplicito.}
+Applicando EE all'equazione test:
+\begin{equation}
+y_{j+1} = y_j + h \lambda y_j = (1 + h\lambda) y_j = (1 + z) y_j,
+\end{equation}
+da cui, per ricorrenza, $y_j = (1 + z)^j y_0$. La funzione di stabilità è dunque $R_{\text{EE}}(z) = 1 + z$, e la regione di assoluta stabilità è:
+\begin{equation}
+\mathcal{A}_{\text{EE}} = \bigl\{ z \in \mathbb{C} : |1 + z| < 1 \bigr\},
+\end{equation}
+che corrisponde nel piano complesso al cerchio aperto di centro $(-1, 0)$ e raggio $1$. L'intersezione con l'asse reale negativo è l'intervallo $(-2, 0)$.
+
+\paragraph{Eulero Implicito.}
+Applicando EI all'equazione test:
+\begin{equation}
+y_{j+1} = y_j + h \lambda y_{j+1} \implies (1 - h\lambda) y_{j+1} = y_j \implies y_{j+1} = \frac{1}{1 - z} y_j,
+\end{equation}
+da cui $y_j = \left(\frac{1}{1 - z}\right)^j y_0$. La funzione di stabilità è $R_{\text{EI}}(z) = \frac{1}{1 - z}$, e la regione di assoluta stabilità è:
+\begin{equation}
+\mathcal{A}_{\text{EI}} = \Bigl\{ z \in \mathbb{C} : \left|\frac{1}{1 - z}\right| < 1 \Bigr\} = \bigl\{ z \in \mathbb{C} : |1 - z| > 1 \bigr\},
+\end{equation}
+che corrisponde all'esterno del cerchio chiuso di centro $(1, 0)$ e raggio $1$. In particolare, l'intero semipiano sinistro $\operatorname{Re}(z) < 0$ è contenuto in $\mathcal{A}_{\text{EI}}$ (il metodo è $A$-stabile).
+
+\subsubsection{Problemi Stiff e Vincolo sul Passo di Integrazione}
+
+\begin{definizione}[Problema Stiff]
+Un sistema differenziale si dice \emph{stiff} (rigido) quando la matrice Jacobiana (o la matrice $A$, nel caso lineare $y' = Ay$) presenta autovalori con parte reale negativa e modulo molto grande (cioè scale temporali molto diverse tra loro, con componenti che decadono molto rapidamente e altre che evolvono su scale più lente).
+\end{definizione}
+
+Consideriamo il sistema lineare omogeneo $y' = A y$ con:
+\begin{equation}
+A = \begin{bmatrix} -1 & 0 \\ 0 & -\varepsilon^{-1} \end{bmatrix}, \qquad 0 < \varepsilon \ll 1.
+\end{equation}
+Lo spettro della matrice è $\Lambda(A) = \{-1, -\varepsilon^{-1}\}$, entrambi con parte reale strettamente negativa, quindi la soluzione esatta tende a zero per $t \to +\infty$.
+
+Se utilizziamo \textbf{Eulero Esplicito}, affinché la soluzione numerica sia asintoticamente stabile occorre che per ogni autovalore $\lambda \in \Lambda(A)$ valga $z = \lambda h \in \mathcal{A}_{\text{EE}}$, cioè $-2 < \lambda h < 0$ (su $\mathbb{R}^-$):
+\begin{itemize}
+\item per $\lambda_1 = -1$: $-2 < -h < 0 \implies 0 < h < 2$;
+\item per $\lambda_2 = -\varepsilon^{-1}$: $-2 < -\dfrac{h}{\varepsilon} < 0 \implies 0 < h < 2\varepsilon$.
+\end{itemize}
+Poiché $\varepsilon$ è molto piccolo, la condizione $h < 2\varepsilon$ impone una drastica restrizione sul passo $h$ dovuta unicamente alla stabilità numerica, anche quando la precisione richiesta sulla componente lenta non giustificherebbe un passo così ridotto. Tutti i metodi espliciti soffrono di limitazioni analoghe sulla regione di stabilità.
+
+Se invece utilizziamo \textbf{Eulero Implicito}, per un sistema generale $y' = f(t,y)$ occorre risolvere a ogni passo temporale un'equazione (in generale non lineare) nell'incognita $y_{j+1}$:
+\begin{equation}
+y_{j+1} - h f(t_{j+1}, y_{j+1}) = y_j.
+\end{equation}
+Nel caso lineare $y' = A y$, ciò equivale a risolvere il sistema lineare:
+\begin{equation}
+(I - h A) y_{j+1} = y_j,
+\end{equation}
+che in Python (tramite \texttt{NumPy}) può essere impostato e risolto numericamente con \texttt{np.linalg.solve} (o con metodi iterativi / risolutori specializzati per sistemi di grandi dimensioni o non lineari). Poiché $\mathcal{A}_{\text{EI}}$ contiene l'intero semipiano sinistro, EI non impone restrizioni sul passo $h$ dovute a autovalori con parte reale negativa grande in modulo.
+
+\subsubsection{Applicazione all'Equazione Logistica e Metodi in Libreria}
+
+Consideriamo l'equazione logistica:
+\begin{equation}
+y'(t) = a y(t) \left(1 - \frac{y(t)}{M}\right),
+\end{equation}
+dove $a$ è il tasso di crescita intrinseco e $M$ è la capacità portante (o massa massima). Confrontiamo il comportamento dei tre schemi a ogni passo temporale (ponendo $\xi \approx y_{j+1}$ per indicare l'incognita al passo successivo negli schemi impliciti):
+
+\begin{enumerate}
+\item \textbf{Eulero Esplicito (EE):} l'aggiornamento è esplicito:
+\begin{equation}
+y_{j+1} = y_j + h \left[ a y_j \left(1 - \frac{y_j}{M}\right) \right].
+\end{equation}
+
+\item \textbf{Eulero Implicito (EI):} a ogni passo bisogna risolvere un'equazione non lineare (in questo caso quadratica) in $\xi$:
+\begin{equation}
+\xi - y_j - h a \xi \left(1 - \frac{\xi}{M}\right) = 0 \iff \frac{h a}{M} \xi^2 + (1 - h a)\xi - y_j = 0.
+\end{equation}
+Poiché un'equazione di secondo grado ammette in generale due radici, sorge il problema di quale radice scegliere: in genere si seleziona la radice fisicamente coerente e più vicina al valore precedente $y_j$ (per $h$ sufficientemente piccolo, la radice che tende a $y_j$ al tendere di $h \to 0$).
+
+\item \textbf{Metodo dei Trapezi (TR):} a ogni passo occorre risolvere l'equazione non lineare in $\xi$:
+\begin{equation}
+\xi - y_j - \frac{h}{2}\left[ a y_j \left(1 - \frac{y_j}{M}\right) + a \xi \left(1 - \frac{\xi}{M}\right) \right] = 0.
+\end{equation}
+\end{enumerate}
+
+\begin{table}[!ht]
+\centering
+\caption{Sintesi comparativa dei metodi e strumenti numerici per EDO.}
+\begin{tabularx}{\textwidth}{l >{\RaggedRight}X >{\RaggedRight}X}
+\toprule
+\textbf{Metodo / Famiglia} & \textbf{Caratteristiche principali} & \textbf{Ambito d'uso / Note} \\
+\midrule
+Eulero Esplicito (EE) & Esplicito, ordine $1$, passo limitato dalla stabilità. & Didattico / \textbf{non stiff con passi piccoli}. \\
+Eulero Implicito (EI) & Implicito, ordine $1$, $A$-stabile; richiede risoluzione a ogni passo. & Problemi stiff e molto stiff (\textbf{superstiff}). \\
+Trapezi / Crank--Nicolson & Implicito, ordine $2$, $A$-stabile; richiede risoluzione a ogni passo. & Buona accuratezza; adatto a problemi \textbf{conservativi}. \\
+Runge--Kutta espliciti (es. RK45) & Metodi espliciti a passo adattativo (es. ordini 4 e 5). & Efficienti per problemi \textbf{NON stiff}. \\
+Runge--Kutta impliciti & Metodi impliciti per ordini tipicamente $2 \le p \le 9$. & Efficaci su problemi \textbf{stiff con maggiore ordine}. \\
+BDF & Formule alle differenze all'indietro (\emph{Backward Differentiation Formulae}), tipicamente ordine $1 \le p \le 6$. & Molto usate per \textbf{problemi stiff}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nella pratica computazionale in Python, la libreria \texttt{scipy.integrate.solve\_ivp(\dots)} mette a disposizione diversi risolutori (tra cui metodi espliciti come \texttt{RK45} per problemi non stiff e metodi impliciti come \texttt{Radau} o \texttt{BDF} per problemi stiff). Inoltre, per sistemi conservativi il metodo dei Trapezi (o schemi simmetrici/simplettici) è spesso preferito rispetto a schemi dissipativi come Eulero implicito, che tendono a smorzare artificialmente l'energia.
+
+
+
 
 \end{document}
