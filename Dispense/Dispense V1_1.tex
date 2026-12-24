@@ -2320,7 +2320,384 @@ BDF & Formule alle differenze all'indietro (\emph{Backward Differentiation Formu
 
 Nella pratica computazionale in Python, la libreria \texttt{scipy.integrate.solve\_ivp(\dots)} mette a disposizione diversi risolutori (tra cui metodi espliciti come \texttt{RK45} per problemi non stiff e metodi impliciti come \texttt{Radau} o \texttt{BDF} per problemi stiff). Inoltre, per sistemi conservativi il metodo dei Trapezi (o schemi simmetrici/simplettici) è spesso preferito rispetto a schemi dissipativi come Eulero implicito, che tendono a smorzare artificialmente l'energia.
 
+\subsection{Lezione del 10/12/2026: Stabilit\`a assoluta, equazioni non lineari e metodo di Newton}
 
+\noindent \textbf{Riferimento bibliografico:} \emph{Numerical Mathematics}, Quarteroni, Sacco, Saleri (o \emph{Matematica Numerica}). Nota: lezione ``Grossin cancellata''.
 
+\subsubsection{Richiamo sui metodi impliciti e regione di assoluta stabilit\`a}
+
+Consideriamo un problema di Cauchy per equazioni differenziali ordinarie:
+\[
+y' = f(t,y), \qquad y(0) = y_0.
+\]
+I metodi impliciti richiedono la risoluzione di un'equazione non lineare a ogni passo:
+\begin{align*}
+\text{Eulero implicito (EI):} \quad & y_{j+1} = y_j + h f(t_{j+1}, y_{j+1}), \\
+\text{Crank--Nicolson / Trapezi:} \quad & y_{j+1} = y_j + \frac{h}{2}\bigl[f(t_j, y_j) + f(t_{j+1}, y_{j+1})\bigr].
+\end{align*}
+
+\begin{definizione}[Equazione test e regione di assoluta stabilit\`a]
+Si considera l'equazione test
+\[
+y' = \lambda y, \qquad y(0) = 1, \qquad \text{soluzione esatta } y(t) = e^{\lambda t},
+\]
+per la quale $y(t) \to 0$ quando $t \to +\infty$ se e solo se $\operatorname{Re}(\lambda) < 0$. Si definisce la regione di assoluta stabilit\`a come
+\[
+\mathcal{A} = \bigl\{ z \in \mathbb{C} \mid z = \lambda h : y_j \to 0 \bigr\}.
+\]
+\end{definizione}
+
+\begin{itemize}
+    \item \textbf{Eulero esplicito:} $y_j \to 0 \iff z = \lambda h \in \mathcal{A}$ (regione limitata attorno all'origine nel piano complesso).
+    \item \textbf{Eulero implicito:} $\operatorname{Re}(\lambda) < 0 \implies y_j \to 0 \;\forall h > 0$ (stabile incondizionatamente per $\operatorname{Re}(z) < 0$).
+    \item \textbf{Metodo dei trapezi (Crank--Nicolson):} \`e consistente di ordine $2$. Applicato al problema test:
+    \[
+    y_{j+1} = y_j + \frac{h}{2}(\lambda y_j + \lambda y_{j+1}) = y_j + \frac{h\lambda}{2}y_j + \frac{h\lambda}{2}y_{j+1},
+    \]
+    da cui
+    \[
+    \left(1 - \frac{h\lambda}{2}\right) y_{j+1} = \left(1 + \frac{h\lambda}{2}\right) y_j, \qquad y_{j+1} = \frac{2 + h\lambda}{2 - h\lambda} y_j.
+    \]
+    Con $z = \lambda h$ e funzione di crescita $R(z) = \frac{2+z}{2-z}$, si ha $|R(z)| = \frac{|2+z|}{|2-z|}$, $|R(i\omega)| = 1$ per $\omega \in \mathbb{R}$, e
+    \[
+    \mathcal{A} = \{ z \in \mathbb{C} \mid |R(z)| < 1 \} = \{ z \in \mathbb{C} \mid \operatorname{Re}(z) < 0 \}.
+    \]
+\end{itemize}
+
+\begin{osservazione}[Propriet\`a asintotiche e scelta del metodo]
+Il metodo dei trapezi preserva le propriet\`a asintotiche del problema test:
+\[
+\operatorname{Re}(\lambda) \begin{cases}
+< 0 & \implies y(t) \to 0 \text{ e } |y_j| \to 0, \\
+= 0 & \implies |y(t)| = 1 \text{ e } |y_j| = 1 \text{ (per i trapezi)}, \\
+> 0 & \implies |y(t)| \to +\infty.
+\end{cases}
+\]
+In generale: i \textbf{trapezi} sono una buona scelta per problemi conservativi; \textbf{Eulero implicito} \`e una buona scelta per problemi dissipativi; i \textbf{metodi espliciti} sono accettabili come prima scelta per problemi ``generici''.
+\end{osservazione}
+
+\subsubsection{Risoluzione di equazioni non lineari e metodo di bisezione}
+
+Per Eulero implicito, $y_{j+1} = y_j + h f(t_{j+1}, y_{j+1})$ non \`e noto esplicitamente: posto $t = t_{j+1}$, si deve risolvere $g(\xi) = 0$ con
+\[
+g(\xi) = \xi - y_j - h f(t_{j+1}, \xi).
+\]
+Problema generale: data $f(x)$, trovare $x$ tale che $f(x) = 0$ (spesso $f : \mathbb{R}^n \to \mathbb{R}^n$; qui $f : [a,b] \to \mathbb{R}$, $n = 1$).
+
+\begin{itemize}
+    \item \textbf{Bisezione:} se $f(a) f(b) < 0$ (con $f$ continua), si sceglie $m = \frac{a+b}{2}$ e si aggiorna l'intervallo $[a_k, b_k]$:
+    \[
+    a_0 = a,\; b_0 = b; \qquad \text{se } f(a_k) f(m) < 0 \text{ allora } \alpha \in (a_k, m), \text{ altrimenti } \alpha \in (m, b_k).
+    \]
+    L'ampiezza soddisfa $b_k - a_k = \frac{b_0 - a_0}{2^k}$, quindi l'errore su $x$ si comporta come $2^{-k}$.
+    \item \textbf{Esempio (precisione doppia, \texttt{float64}):} $\mu \cong 2^{-53}$, corrispondente a circa $53$ passi del metodo.
+    \item \textbf{Limite:} per $n > 1$ non \`e direttamente applicabile.
+\end{itemize}
+
+\subsubsection{Metodo del punto fisso e perturbazioni}
+
+Per trovare uno zero di $f(\alpha) = 0$, si pu\`o riscrivere il problema come ricerca di un punto fisso $g(x) = x$, ad esempio tramite $g(x) = x - \frac{f(x)}{h(x)}$ con $h(x) \neq 0$ opportunamente scelta, tramite l'iterazione:
+\[
+\begin{cases}
+x_{k+1} = g(x_k), \\
+x_0 \text{ assegnato}.
+\end{cases}
+\]
+
+\begin{teorema}[Punto fisso]
+Sia $g \in C^1(I)$ con $I = [\alpha - \rho, \alpha + \rho]$, $\rho > 0$, $\alpha = g(\alpha)$, e sia $\lambda = \max_{x \in I} |g'(x)| < 1$. Allora, per $x_0 \in I$, la successione $x_{k+1} = g(x_k)$ soddisfa $|x_k - \alpha| \le \rho \lambda^k$, in particolare $x_k \to \alpha$, e $\alpha$ \`e l'unico punto fisso in $I$.
+\end{teorema}
+
+\noindent \emph{Schema di dimostrazione:} per induzione su $k$: base $k=0$, $|x_0 - \alpha| \le \rho \lambda^0$. Passo induttivo: per Lagrange esiste $\xi$ tra $x_k$ e $\alpha$ tale che $|x_{k+1} - \alpha| = |g'(\xi)|\,|x_k - \alpha| \le \lambda \cdot \lambda^k \rho = \lambda^{k+1}\rho$. Unicità: se $\beta = g(\beta)$ con $\beta \neq \alpha$, allora $\alpha - \beta = g'(\xi)(\alpha - \beta)$, assurdo poich\'e $|g'(\xi)| < 1$.
+
+\paragraph{Calcolo inesatto di $g$.}
+Se si considera la perturbazione $\tilde{x}_{k+1} = g(\tilde{x}_k) + \delta_k$ con $\tilde{x}_0 = x_0$ e $|\delta_k| \le \delta$, definendo $\sigma = \frac{\delta}{1 - \lambda}$ (o $\gamma$ analogo) si ottiene la stima
+\[
+|\tilde{x}_k - \alpha| \le \lambda^k (\rho - \sigma) + \sigma,
+\]
+verificata per induzione usando $|\tilde{x}_{k+1} - \alpha| \le |g(\tilde{x}_k) - g(\alpha)| + |\delta_k| \le \lambda |\tilde{x}_k - \alpha| + \delta$.
+
+\subsubsection{Velocit\`a e ordine di convergenza}
+
+Si definisce il limite del rapporto degli errori:
+\[
+\lim_{k \to +\infty} \frac{|x_{k+1} - \alpha|}{|x_k - \alpha|}.
+\]
+\begin{itemize}
+    \item \textbf{Convergenza lineare} con fattore $\lambda \in (0,1)$: $\iff |g'(\alpha)| \in (0,1)$.
+    \item \textbf{Convergenza sublineare}: $\iff |g'(\alpha)| = 1$.
+    \item \textbf{Convergenza superlineare} (caso desiderabile): $\lim_{k \to +\infty} \frac{|x_{k+1}-\alpha|}{|x_k-\alpha|} = 0$, con $g'(\alpha) = 0$. Si dice di ordine $p$ (intero o reale) se
+    \[
+    \lim_{k \to +\infty} \frac{|x_{k+1} - \alpha|}{|x_k - \alpha|^p} \in (0, +\infty).
+    \]
+\end{itemize}
+
+\subsubsection{Metodo di Newton (in $\mathbb{R}$ e in $\mathbb{R}^n$)}
+
+L'idea \`e cercare lo zero della retta tangente in $x_k$:
+\[
+f(x_k) + (x - x_k) f'(x_k) = 0 \implies x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)},
+\]
+che corrisponde al punto fisso di $g(x) = x - \frac{f(x)}{f'(x)}$. Derivando (ove ben definito):
+\[
+g'(x) = 1 - \frac{f'(x)^2 - f(x) f''(x)}{f'(x)^2} = \frac{f(x) f''(x)}{f'(x)^2},
+\]
+quindi in $\alpha$ con $f(\alpha) = 0$ e $f'(\alpha) \neq 0$ si ha $g'(\alpha) = 0$ (convergenza superlineare).
+
+\begin{teorema}[Convergenza di Newton]
+Sia $f \in C^2(I)$ con $f(\alpha) = 0$, $f'(\alpha) \neq 0$, e $I = [\alpha-\rho, \alpha+\rho]$. Per $x_0 \in I$ sufficientemente vicino ad $\alpha$, si ha $x_k \to \alpha$ con ordine $p \ge 2$ (e precisamente $p = 2$, convergenza quadratica, se $f''(\alpha) \neq 0$).
+\end{teorema}
+
+\noindent \emph{Estensione a sistemi non lineari $f : \mathbb{R}^n \to \mathbb{R}^n$.}
+Sviluppando al primo ordine attorno a $x_k$ con matrice Jacobiana $(Jf(x))_{i,j} = \frac{\partial f^{(i)}(x)}{\partial x^{(j)}}$:
+\[
+f(x) = f(x_k) + Jf(x_k)(x - x_k) + O(\|x - x_k\|^2).
+\]
+Trascurando i termini del secondo ordine e imponendo $f(x) = 0$, se $\det(Jf(x_k)) \neq 0$, si ottiene
+\[
+x_{k+1} = x_k - Jf(x_k)^{-1} f(x_k),
+\]
+che a ogni passo si traduce nella risoluzione del sistema lineare
+\[
+\begin{cases}
+Jf(x_k)\,\xi_k = f(x_k), \\
+x_{k+1} = x_k - \xi_k.
+\end{cases}
+\]
+Anche in $\mathbb{R}^n$ la convergenza \`e quadratica in un intorno di $\alpha$ se $\det(Jf(\alpha)) \neq 0$.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Metodo / Concetto} & \textbf{Formula / Caratterizzazione} & \textbf{Convergenza / Note} \\
+\midrule
+Eulero implicito & $y_{j+1} = y_j + h f(t_{j+1}, y_{j+1})$ & Richiede $g(\xi)=0$ a ogni passo \\
+Trapezi (C--N) & $y_{j+1} = y_j + \frac{h}{2}[f(t_j,y_j)+f(t_{j+1},y_{j+1})]$ & Ordine 2; $\mathcal{A} = \{\operatorname{Re}(z) < 0\}$ \\
+Bisezione & $m = (a+b)/2$, dimezzamento intervallo & Errore $\propto 2^{-k}$; solo $n=1$ \\
+Punto fisso & $x_{k+1} = g(x_k)$ & Contrattivo se $\max_I |g'| < 1$ \\
+Newton (1D) & $x_{k+1} = x_k - f(x_k)/f'(x_k)$ & Quadratica se $f'(\alpha)\neq 0, f''(\alpha)\neq 0$ \\
+Newton ($\mathbb{R}^n$) & $Jf(x_k)\xi_k = f(x_k),\; x_{k+1} = x_k - \xi_k$ & Quadratica se $\det(Jf(\alpha)) \neq 0$ \\
+\bottomrule
+\end{tabularx}
+\caption{Riepilogo dei metodi e delle propriet\`a presenti nel documento.}
+\end{table}
+
+\subsection{Lezione dell'11/12/2026: Metodi per sistemi lineari, fattorizzazione LU e solver sparsi}
+
+\noindent \textbf{Avvisi / Calendario:} Lezione Grossi: MAR 15/12 10:30 F1. Prossime lezioni: GIO 17/12 conclusione teoria e notebook; VEN 18/12 Presentazione progetto.
+
+\subsubsection{Classificazione dei metodi per sistemi lineari}
+
+Dopo lo studio di $f(x)=0$ (Newton, punto fisso; per $f:\mathbb{R}^n \to \mathbb{R}^n$ Newton richiede un sistema lineare per passo) e di altre applicazioni (interpolazione, quadrature, ecc.), per i sistemi lineari (ad esempio \texttt{np.linalg.solve}) si distinguono tre famiglie:
+\begin{enumerate}
+    \item \textbf{Metodi diretti:} soluzione accurata a precisione di macchina, costo $O(n^3)$; adatti per sistemi lineari ``piccoli'', con $n < 1000$.
+    \item \textbf{Solver sparsi:} adatti per (alcune) matrici con tanti zeri, costo fino a $O(n)$ o $O(n\log n)$.
+    \item \textbf{Metodi iterativi:} adatti a matrici per cui $x \mapsto Ax$ \`e efficiente in $O(n)$, meno accurati; iterazioni del tipo $x_{k+1} = f(x_k)$ con $x_k \to x$ soluzione del sistema.
+\end{enumerate}
+
+\subsubsection{Caso 1: Metodi diretti e fattorizzazione LU}
+
+Supponiamo $A$ triangolare inferiore e di dover risolvere $Ax = b$:
+\[
+\begin{pmatrix}
+a_{11} & 0 & \cdots & 0 \\
+a_{21} & a_{22} & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{n1} & a_{n2} & \cdots & a_{nn}
+\end{pmatrix}
+\begin{pmatrix}
+x_1 \\ x_2 \\ \vdots \\ x_n
+\end{pmatrix}
+=
+\begin{pmatrix}
+b_1 \\ b_2 \\ \vdots \\ b_n
+\end{pmatrix},
+\]
+con sostituzione in avanti: $a_{11}x_1 = b_1 \implies x_1 = b_1/a_{11}$ e, per $i = 2,\dots,n$,
+\[
+a_{i1}x_1 + \cdots + a_{i,i-1}x_{i-1} + a_{ii}x_i = b_i
+\implies
+x_i = \frac{1}{a_{ii}}\left(b_i - \sum_{j<i} a_{ij}x_j\right).
+\]
+Costo: $\sum_{i=1}^{n} i = O(n^2/2) = O(n^2)$.
+
+\paragraph{Idea della fattorizzazione LU.}
+Data $A = (a_{ij})$, si cercano $L$ triangolare inferiore e $U$ triangolare superiore tali che $A = LU$. Allora $Ax = b \iff LUx = b$, che si risolve in due sistemi triangolari:
+\[
+Uy = y \text{ (in realt\`a } Uy = y \text{ inteso come } Ux = y\text{)},\qquad Ly = b,
+\]
+ciascuno di costo $O(n^2)$ (totale $O(n^2)$ note $L$ e $U$), imponendo $L_{ii} = 1$.
+
+\begin{teorema}[Esistenza e unicit\`a della fattorizzazione LU]
+Sia $A \in \mathbb{R}^{n \times n}$ con i minori principali di testa $A_k$ invertibili per $k = 1,\dots,n-1$. Allora esiste un'unica fattorizzazione $A = LU$ con $L$ triangolare inferiore unitaria e $U$ triangolare superiore.
+\end{teorema}
+
+\noindent \emph{Schema di dimostrazione (per induzione su $n$):} per $n=1$, $A = [a_{11}] = [1][a_{11}]$. Nel passo induttivo si scompone a blocchi:
+\[
+A = \begin{pmatrix} A_n & y \\ w^T & a_{n+1,n+1} \end{pmatrix}
+= \begin{pmatrix} L_n & 0 \\ l^T & 1 \end{pmatrix}
+\begin{pmatrix} U_n & u \\ 0 & d \end{pmatrix},
+\]
+da cui blocco $(1,1)$: $L_n U_n = A_n$ (ipotesi induttiva); blocco $(1,2)$: $L_n u = y \implies u = L_n^{-1}y$; blocco $(2,1)$: $l^T U_n = w^T \implies l^T = w^T U_n^{-1}$; blocco $(2,2)$: $l^T u + d = a_{n+1,n+1}$, che determina $d$ con $\det(L_{n+1}U_{n+1}) = \det(A_{n+1}) \neq 0$.
+
+\paragraph{Calcolo di $L$ e $U$ tramite eliminazione.}
+A ogni passo $i$ si annullano le entrate sotto la diagonale moltiplicando a sinistra per matrici elementari $L_i$ (con moltiplicatori $\alpha_j = -a_{ji}/a_{ii}$, costo $O(n)$ per riga e $O(n^2)$ per passo):
+\[
+L_i = \begin{pmatrix}
+I_{i-1} & 0 & 0 \\
+0 & 1 & 0 \\
+0 & \alpha & I_{n-i}
+\end{pmatrix}, \qquad
+L_{n-1}\cdots L_2 L_1 A = A^{(n-1)} = U.
+\]
+Memorizzando i coefficienti di eliminazione si ottiene $A = LU$ con $L^{-1} = L_1^{-1}L_2^{-1}\cdots L_{n-1}^{-1}$. Costo totale: $O(n^3)$.
+
+\paragraph{Pivoting e casi particolari.}
+\begin{itemize}
+    \item Se $a_{rr} = 0$ non si pu\`o eliminare sotto la diagonale: si introduce una matrice di permutazione $P$ (scambio di righe), ottenendo $PA = LU$ e risolvendo $PAx = Pb$ (funziona sempre se $A$ \`e invertibile).
+    \item \textbf{Partial pivoting:} scambio di righe per avere il massimo in modulo sulla colonna; \textbf{complete pivoting:} permutazione di righe e colonne per avere il massimo $\alpha_{ij}$ in modulo (pi\`u stabile ma pi\`u costoso).
+    \item \textbf{Caso definito positivo:} se $A$ \`e definita positiva ($x^T A x > 0$ per $x \neq 0$), allora per ogni $k$ il minore $A_k$ \`e definito positivo ($\bigl[\begin{smallmatrix}x^T & 0\end{smallmatrix}\bigr] A \bigl[\begin{smallmatrix}x \\ 0\end{smallmatrix}\bigr] > 0$), quindi invertibile $\implies \exists! LU = A$ \textbf{senza pivoting}. Se inoltre $A = A^T$, si ha $A = LDL^T$ e, con $D$ diagonale positiva, la \textbf{fattorizzazione di Cholesky} $A = R^T R$ (o $LL^T$).
+\end{itemize}
+
+\subsubsection{Caso 2: Solver sparsi, problema di Poisson e nested dissection}
+
+Consideriamo il problema di Poisson su $\Omega = [0,1]^2$:
+\[
+\begin{cases}
+\Delta u + f = 0, & \Delta u = \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2},
+\end{cases}
+\]
+con condizioni al bordo assegnate (es. $f$ sorgente di calore, $u(x,y)$ temperatura). Su una griglia di punti $(x_i, y_j) = (ih, jh)$ con $h = \frac{1}{N+1}$ e $i,j = 0,\dots,N+1$, si cerca $u_{ij} \approx u(x_i, y_j)$. Approssimando le derivate seconde con differenze centrate (accuratezza del $2^\circ$ ordine):
+\[
+\frac{\partial^2 u}{\partial x^2} \approx \frac{u_{i-1,j} - 2u_{ij} + u_{i+1,j}}{h^2}, \qquad
+\Delta_h u = \frac{1}{h^2}\bigl(u_{i+1,j} + u_{i-1,j} + u_{i,j+1} + u_{i,j-1} - 4u_{ij}\bigr).
+\]
+Risolvendo $\Delta_h u + f = 0$ (con le incognite interne e i termini noti dovuti al bordo), si ottiene un sistema lineare $n \times n$ con $n = N^2$ e matrice sparsa a bande.
+
+\paragraph{Riempimento (fill-in) e riordinamento.}
+Senza permutazione, la fattorizzazione di una matrice sparsa di dimensione $n = N^2$ pu\`o generare fino a $O(N^3) = O(n^{3/2})$ entrate non nulle in $L$, con costo di fattorizzazione $O(n^2)$ e costo totale fino a $O(n^3)$. Schema generale:
+\begin{enumerate}
+    \item Permutare $\tilde{A} = P A P^T$ per ridurre il riempimento di $L$ durante la fattorizzazione (il pattern di $L$ \`e legato al grafo/struttura di sparsit\`a).
+    \item Calcolare la fattorizzazione su $\tilde{A}$ e risolvere il sistema.
+\end{enumerate}
+
+\paragraph{Riordinamento Nested Dissection.}
+Si partiziona l'insieme degli indici in tre sottoinsiemi $V_1, V_2, S$ tali che non ci siano collegamenti diretti tra $V_1$ e $V_2$ e il separatore $S$ sia il pi\`u piccolo possibile; si applica ricorsivamente su $V_1$ e $V_2$ (ottenendo $V_1^{(2)}, V_2^{(2)}$, ecc.). Con questo riordinamento, la complessit\`a per il sistema lineare scende a $O(n\log n)$.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Strumento / Concetto} & \textbf{Caratterizzazione} & \textbf{Costo / Note} \\
+\midrule
+Sostituzione avanti & Risoluzione di $Ly = b$ ($L$ triangolare inf.) & $O(n^2)$ \\
+Fattorizzazione LU & $A = LU$ con pivoting $PA = LU$ se necessario & $O(n^3)$ (senza pivoting se SPD) \\
+Cholesky & Per $A = A^T$ definita positiva & $O(n^3)$ (pi\`u efficiente di LU) \\
+Poisson 2D (differenze finite) & $\Delta_h u + f = 0$ su griglia $N\times N$, $n = N^2$ & Matrice sparsa; ordine $2$ \\
+Nested Dissection & Riordinamento ricorsivo con separatore $S$ & Riduce fill-in; $\sim O(n\log n)$ \\
+\bottomrule
+\end{tabularx}
+\caption{Riepilogo dei metodi per sistemi lineari e tecniche per matrici sparse (nota: in \texttt{scipy} sono disponibili implementazioni di questi algoritmi).}
+\end{table}
+
+\subsection{Lezione del 17/12/2026: Metodi iterativi per sistemi lineari, splitting, Krylov e precondizionamento}
+
+\noindent \textbf{Riepilogo preliminare sui metodi per $Ax = b$:} Diretti $O(n^3)$; sparsi $O(n\log n)$ (sfruttando fattorizzazioni sparse + riordinamento); iterativi: molte scelte non banali da fare.
+
+\subsubsection{Metodi di splitting e convergenza}
+
+Dato il sistema lineare $Ax = b$, consideriamo uno \emph{splitting} $A = M - N$ con $\det(M) \neq 0$:
+\[
+Ax = b \iff Mx = Nx + b \iff x = M^{-1}Nx + M^{-1}b = Rx + q,
+\]
+con matrice di iterazione $R = M^{-1}N$ e termine noto $q = M^{-1}b$. L'iterazione associata \`e:
+\[
+\begin{cases}
+x_{k+1} = R x_k + q, \\
+x_0 \text{ assegnato}.
+\end{cases}
+\]
+Se $x_k \to \bar{x}$, per continuit\`a si ha $A\bar{x} = b$.
+
+\paragraph{Analisi dell'errore e raggio spettrale.}
+Supponendo $A$ invertibile con soluzione esatta $x = A^{-1}b$, definiamo l'errore $e_k = x_k - x$:
+\[
+e_{k+1} = x_{k+1} - x = (R x_k + q) - (R x + q) = R(x_k - x) = R e_k \implies e_k = R^k e_0 = R^k(x_0 - x).
+\]
+Se $x_0 = 0$, allora $e_k = -R^k x$. La condizione necessaria e sufficiente affinch\'e $R^k \to 0$ per ogni $e_0$ \`e che il raggio spettrale soddisfi $\rho(R) = \max_{\lambda \in \operatorname{sp}(R)} |\lambda| < 1$. Tramite forma canonica di Jordan $R = V J V^{-1}$ con
+\[
+J = \begin{pmatrix}
+J_1 & & \\
+& \ddots & \\
+& & J_m
+\end{pmatrix}, \qquad
+J_i = \begin{pmatrix}
+\lambda_i & 1 & \cdots & \\
+& \ddots & \ddots & \\
+& & \lambda_i
+\end{pmatrix},
+\]
+si ha $R^k = V J^k V^{-1}$ e $J^k = \operatorname{diag}(J_1^k, \dots, J_m^k)$, dove i blocchi di Jordan contengono monomi di grado pi\`u basso in $\lambda_i$ che decadono a zero se $|\lambda_i| < 1$.
+
+\subsubsection{Metodi di Jacobi e Gauss--Seidel}
+
+L'idea dello splitting \`e scegliere $M$ in modo che risolvere $M x_{k+1} = N x_k + b$ sia ``facile'' (buona struttura):
+\begin{itemize}
+    \item \textbf{Jacobi:} $M = D = \operatorname{diag}(a_{11}, \dots, a_{nn})$ (parte diagonale di $A$), con $N = D - A$. Aggiornamento componente per componente:
+    \[
+    x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j \neq i} a_{ij} x_j^{(k)}\right), \qquad i = 1,\dots,n.
+    \]
+    \item \textbf{Gauss--Seidel:} $M = D + L$ (parte triangolare inferiore inclusa la diagonale), con $N = -U$. Aggiornamento componente per componente:
+    \[
+    x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j < i} a_{ij} x_j^{(k+1)} - \sum_{j > i} a_{ij} x_j^{(k)}\right), \qquad i = 1,\dots,n.
+    \]
+\end{itemize}
+
+\begin{osservazione}[Costo e dominanza diagonale]
+Una iterazione corrisponde circa a un prodotto matrice--vettore: costo $O(n^2)$ se $A$ \`e generica, $O(n)$ se $A$ \`e sparsa (stesso ordine di grandezza per Jacobi e Gauss--Seidel). Se $A$ \`e a \textbf{dominanza diagonale} (ad esempio $|a_{ii}| > \sum_{j \neq i} |a_{ij}|$), Jacobi converge; per la matrice di iterazione di Jacobi $R_J = D^{-1}N$ si ha $\rho(R_J) \le \|R_J\|_\infty < 1$ con $\|R\|_\infty = \max_i \sum_j |R_{ij}|$, e analogamente per Gauss--Seidel.
+\end{osservazione}
+
+\subsubsection{Metodi di Krylov}
+
+Metodi iterativi basati su sottospazi di Krylov (convergono velocemente se $\operatorname{sp}(A)$ \`e concentrato in una palla/regione lontana da $0$, con raggio/fattore $\rho < 1$):
+\begin{itemize}
+    \item \textbf{GMRES:} adatto per problemi non simmetrici; i passi costano $O(1)$ prodotti matrice--vettore (\emph{matvec}) pi\`u costi aggiuntivi crescenti.
+    \item \textbf{MINRES:} per $A = A^T$ (simmetrica, stesso metodo/famiglia); costo $O(1)$ \emph{matvec}.
+    \item \textbf{Conjugate Gradient (CG):} per $A = A^T$ definita positiva; costo $O(1)$ \emph{matvec}.
+\end{itemize}
+
+\subsubsection{Precondizionamento}
+
+Per accelerare la convergenza di $Ax = b$, si risolve il sistema precondizionato (es. a sinistra):
+\[
+M^{-1} A x = M^{-1} b,
+\]
+dove l'applicazione di $M^{-1}(Ax)$ richiede un \emph{matvec} e la risoluzione di un sistema lineare con $M$. L'idea \`e che $M = A$ sarebbe ``ideale'' per la convergenza, mentre $M \approx A$ \`e un buon compromesso.
+
+\paragraph{Costruzione ``algebrica'' di $M$.}
+\begin{itemize}
+    \item \textbf{ILU, ICHOL:} fattorizzazioni incomplete (LU / Cholesky incompleta).
+    \item \textbf{AMG:} \emph{Algebraic Multigrid}.
+    \item \textbf{$M$ da metodi di splitting:} Jacobi, Gauss--Seidel.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Metodo / Tecnica} & \textbf{Ipotesi / Struttura} & \textbf{Caratteristica principale} \\
+\midrule
+Splitting & $A = M - N$, $R = M^{-1}N$ & Converge se $\rho(R) < 1$ \\
+Jacobi & $M = D$ & Aggiornamento con $x^{(k)}$; $O(n)$ se sparsa \\
+Gauss--Seidel & $M = D + L$ & Usa valori gi\`a aggiornati $x^{(k+1)}$ \\
+GMRES & $A$ generica (non simmetrica) & $O(1)$ matvec + costi aggiuntivi \\
+MINRES & $A = A^T$ & $O(1)$ matvec \\
+CG & $A = A^T$ definita positiva & $O(1)$ matvec \\
+Precondizionamento & $M^{-1}Ax = M^{-1}b$ & ILU, ICHOL, AMG, splitting \\
+\bottomrule
+\end{tabularx}
+\caption{Riepilogo dei metodi iterativi, di Krylov e di precondizionamento della lezione del 17/12/2026.}
+\end{table}
 
 \end{document}
