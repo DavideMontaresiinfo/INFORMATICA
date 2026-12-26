@@ -409,7 +409,7 @@ bool leggiGrafoOrientato(const char* nomeFile = "input_orientato.txt") {
 }
 
 // Dijkstra richiede pesi finiti non negativi e somme rappresentabili.
-bool leggiGrafoPesato(const char* nomeFile = "input_pesato.txt",
+bool leggiGrafoPesato(const char* nomeFile = "input_pesato.txt", //char* ?
                      bool orientato = true) {
     ifstream input(nomeFile);
     if (!(input >> N >> M) || N < 0 || N > MAXN || M < 0) {
