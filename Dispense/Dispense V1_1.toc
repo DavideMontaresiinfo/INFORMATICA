@@ -104,3 +104,26 @@
 \contentsline {paragraph}{Eulero Implicito.}{48}{section*.4}%
 \contentsline {subsubsection}{\numberline {23.1.4}Problemi Stiff e Vincolo sul Passo di Integrazione}{48}{subsubsection.23.1.4}%
 \contentsline {subsubsection}{\numberline {23.1.5}Applicazione all'Equazione Logistica e Metodi in Libreria}{49}{subsubsection.23.1.5}%
+\contentsline {subsection}{\numberline {23.2}Lezione del 10/12/2026: Stabilit\`a assoluta, equazioni non lineari e metodo di Newton}{49}{subsection.23.2}%
+\contentsline {subsubsection}{\numberline {23.2.1}Richiamo sui metodi impliciti e regione di assoluta stabilit\`a}{50}{subsubsection.23.2.1}%
+\contentsline {subsubsection}{\numberline {23.2.2}Risoluzione di equazioni non lineari e metodo di bisezione}{51}{subsubsection.23.2.2}%
+\contentsline {subsubsection}{\numberline {23.2.3}Metodo del punto fisso e perturbazioni}{51}{subsubsection.23.2.3}%
+\contentsline {paragraph}{Calcolo inesatto di $g$.}{51}{section*.5}%
+\contentsline {subsubsection}{\numberline {23.2.4}Velocit\`a e ordine di convergenza}{51}{subsubsection.23.2.4}%
+\contentsline {subsubsection}{\numberline {23.2.5}Metodo di Newton (in R e in R\^n)}{52}{subsubsection.23.2.5}%
+\contentsline {subsection}{\numberline {23.3}Lezione dell'11/12/2026: Metodi per sistemi lineari, fattorizzazione LU e solver sparsi}{52}{subsection.23.3}%
+\contentsline {subsubsection}{\numberline {23.3.1}Classificazione dei metodi per sistemi lineari}{52}{subsubsection.23.3.1}%
+\contentsline {subsubsection}{\numberline {23.3.2}Caso 1: Metodi diretti e fattorizzazione LU}{53}{subsubsection.23.3.2}%
+\contentsline {paragraph}{Idea della fattorizzazione LU.}{53}{section*.6}%
+\contentsline {paragraph}{Calcolo di $L$ e $U$ tramite eliminazione.}{53}{section*.7}%
+\contentsline {paragraph}{Pivoting e casi particolari.}{53}{section*.8}%
+\contentsline {subsubsection}{\numberline {23.3.3}Caso 2: Solver sparsi, problema di Poisson e nested dissection}{54}{subsubsection.23.3.3}%
+\contentsline {paragraph}{Riempimento (fill-in) e riordinamento.}{54}{section*.9}%
+\contentsline {paragraph}{Riordinamento Nested Dissection.}{54}{section*.10}%
+\contentsline {subsection}{\numberline {23.4}Lezione del 17/12/2026: Metodi iterativi per sistemi lineari, splitting, Krylov e precondizionamento}{54}{subsection.23.4}%
+\contentsline {subsubsection}{\numberline {23.4.1}Metodi di splitting e convergenza}{54}{subsubsection.23.4.1}%
+\contentsline {paragraph}{Analisi dell'errore e raggio spettrale.}{55}{section*.11}%
+\contentsline {subsubsection}{\numberline {23.4.2}Metodi di Jacobi e Gauss--Seidel}{55}{subsubsection.23.4.2}%
+\contentsline {subsubsection}{\numberline {23.4.3}Metodi di Krylov}{55}{subsubsection.23.4.3}%
+\contentsline {subsubsection}{\numberline {23.4.4}Precondizionamento}{55}{subsubsection.23.4.4}%
+\contentsline {paragraph}{Costruzione ``algebrica'' di $M$.}{55}{section*.12}%
